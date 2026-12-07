@@ -5,8 +5,20 @@ import { DOC_ARTICLES } from "@/data/help-docs";
 
 export const dynamic = "force-dynamic";
 
+function isPublicRoute(route: string): boolean {
+  return (
+    route === "/" ||
+    (
+      route.startsWith("/") &&
+      !route.startsWith("/workspace") &&
+      !route.startsWith("/api") &&
+      !route.startsWith("/login")
+    )
+  );
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nsue-egypt.org";
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://nsue.netlify.app").replace(/\/+$/, "");
   const staticDocRoutes = DOC_ARTICLES.filter((a) => a.slug !== "overview").map(
     (a) => `/help/${a.slug}`
   );
@@ -51,12 +63,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 ? "/help"
                 : null;
         if (!prefix) continue;
-        entries.push({
-          url: `${baseUrl}${prefix}/${slug}`,
-          lastModified: new Date(row.published_at),
-          changeFrequency: "weekly",
-          priority: 0.7,
-        });
+        const route = `${prefix}/${slug}`;
+        if (isPublicRoute(route) && !entries.some((entry) => entry.url === `${baseUrl}${route}`)) {
+          entries.push({
+            url: `${baseUrl}${route}`,
+            lastModified: new Date(row.published_at),
+            changeFrequency: "weekly",
+            priority: 0.7,
+          });
+        }
       }
     } catch {
       // Ignore DB errors during static build

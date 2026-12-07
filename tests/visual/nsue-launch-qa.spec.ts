@@ -87,6 +87,8 @@ test.describe("NSUE Public Website & Responsive QA", () => {
 
     const sitemapRes = await request.get("/sitemap.xml");
     expect(sitemapRes.status()).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).not.toContain("/workspace");
 
     const migrateRes = await request.post("/api/admin/migrate-nsue");
     expect(migrateRes.status()).toBe(401);
