@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Next.js build output & TypeScript cache
+.next/
+out/
+tsconfig.tsbuildinfo
+
+# Environment variables & local secrets
+.env
+.env*.local
+.agents/
+
+# Test & Playwright artifacts
+playwright-report/
+test-results/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "./themes/notion-neue.css";
+@import "./themes/classic-editorial.css";
+@import "./themes/developer-cobalt.css";
+@import "./themes/workspace-light.css";
+@import "./themes/workspace-dark.css";
+@import "./orbit-section.css";
+@import "./community-hub.css";
+@import "./events-carousel.css";
+
+@font-face {
+  font-family: "NotionInter";
+  src: url("/fonts/NotionInter-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotionInter";
+  src: url("/fonts/NotionInter-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotionInter";
+  src: url("/fonts/NotionInter-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotionInter";
+  src: url("/fonts/NotionInter-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Die Grotesk";
+  src: url("/fonts/DieGrotesk-Var.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Shared accessible focus fallback only when not overridden by a design system */
+[data-design-system] {
+  font-family: var(--ds-font-body);
+  color: var(--ds-text-primary);
+  background-color: var(--ds-bg-canvas);
+}
+
+@media (max-width: 1079px) {
+  .nsue-nav-desktop {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1080px) {
+  .nsue-nav-mobile {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-design-system] *,
+  [data-design-system] *::before,
+  [data-design-system] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

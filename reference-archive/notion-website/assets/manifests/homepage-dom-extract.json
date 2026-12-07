@@ -1,0 +1,1055 @@
+{
+  "title": "A shared brain for your team and agents | Notion",
+  "scrollHeight": 4821,
+  "uniqueUrlCount": 64,
+  "urls": [
+    {
+      "text": "Learn more",
+      "href": "https://www.notion.com/product/notetaker",
+      "region": "body"
+    },
+    {
+      "text": "Notion homepage",
+      "href": "https://www.notion.com/",
+      "region": "header"
+    },
+    {
+      "text": "Product",
+      "href": "https://www.notion.com/product/all-features",
+      "region": "header"
+    },
+    {
+      "text": "How to",
+      "href": "https://www.notion.com/a-new-shape-for-work",
+      "region": "header"
+    },
+    {
+      "text": "Enterprise",
+      "href": "https://www.notion.com/enterprise",
+      "region": "header"
+    },
+    {
+      "text": "Small businesses",
+      "href": "https://www.notion.com/teams",
+      "region": "header"
+    },
+    {
+      "text": "Startups",
+      "href": "https://www.notion.com/startups",
+      "region": "header"
+    },
+    {
+      "text": "Developers",
+      "href": "https://www.notion.com/product/dev",
+      "region": "header"
+    },
+    {
+      "text": "What's New",
+      "href": "https://www.notion.com/releases",
+      "region": "header"
+    },
+    {
+      "text": "Customer stories",
+      "href": "https://www.notion.com/customers",
+      "region": "header"
+    },
+    {
+      "text": "Webinars",
+      "href": "https://www.notion.com/webinars",
+      "region": "header"
+    },
+    {
+      "text": "Templates",
+      "href": "https://www.notion.com/templates",
+      "region": "header"
+    },
+    {
+      "text": "Consultants",
+      "href": "https://www.notion.com/explore-consultants",
+      "region": "header"
+    },
+    {
+      "text": "Blog",
+      "href": "https://www.notion.com/blog",
+      "region": "header"
+    },
+    {
+      "text": "Academy",
+      "href": "https://academy.notion.com/",
+      "region": "header"
+    },
+    {
+      "text": "Product tours",
+      "href": "https://www.notion.com/product/demos",
+      "region": "header"
+    },
+    {
+      "text": "Help Center",
+      "href": "https://www.notion.com/help",
+      "region": "header"
+    },
+    {
+      "text": "Notion app",
+      "href": "https://www.notion.com/download",
+      "region": "header"
+    },
+    {
+      "text": "Pricing",
+      "href": "https://www.notion.com/pricing",
+      "region": "header"
+    },
+    {
+      "text": "Request a demo",
+      "href": "https://www.notion.com/contact-sales",
+      "region": "header"
+    },
+    {
+      "text": "Try Notion",
+      "href": "https://www.notion.com/signup?from=marketing&pathname=%2F&tid=458bbedaaa9f46e18f03213943832368",
+      "region": "header"
+    },
+    {
+      "text": "Log in",
+      "href": "https://www.notion.com/login?from=marketing&pathname=%2F&tid=458bbedaaa9f46e18f03213943832368",
+      "region": "header"
+    },
+    {
+      "text": "Read OpenAI customer story",
+      "href": "https://www.notion.com/customers/openai",
+      "region": "body"
+    },
+    {
+      "text": "Read Figma customer story",
+      "href": "https://www.notion.com/customers/figma",
+      "region": "body"
+    },
+    {
+      "text": "Read Ramp customer story",
+      "href": "https://www.notion.com/customers/ramp",
+      "region": "body"
+    },
+    {
+      "text": "Read Cursor customer story",
+      "href": "https://www.notion.com/customers/cursor",
+      "region": "body"
+    },
+    {
+      "text": "Read Clay customer story",
+      "href": "https://www.notion.com/customers/clay",
+      "region": "body"
+    },
+    {
+      "text": "Read Vercel customer story",
+      "href": "https://www.notion.com/customers/vercel",
+      "region": "body"
+    },
+    {
+      "text": "Read Faire customer story",
+      "href": "https://www.notion.com/customers/faire",
+      "region": "body"
+    },
+    {
+      "text": "Notion – Home",
+      "href": "https://www.notion.com/product",
+      "region": "footer"
+    },
+    {
+      "text": "Features",
+      "href": "https://www.notion.com/product/features",
+      "region": "header"
+    },
+    {
+      "text": "Notion AI",
+      "href": "https://www.notion.com/product/ai",
+      "region": "header"
+    },
+    {
+      "text": "Explore more",
+      "href": "https://www.notion.com/explore",
+      "region": "header"
+    },
+    {
+      "text": "Connections",
+      "href": "https://www.notion.com/connections",
+      "region": "header"
+    },
+    {
+      "text": "Community",
+      "href": "https://www.notion.com/community",
+      "region": "header"
+    },
+    {
+      "text": "About us",
+      "href": "https://www.notion.com/about",
+      "region": "header"
+    },
+    {
+      "text": "Careers",
+      "href": "https://www.notion.com/careers",
+      "region": "header"
+    },
+    {
+      "text": "Security",
+      "href": "https://www.notion.com/security",
+      "region": "header"
+    },
+    {
+      "text": "Status",
+      "href": "https://www.notion-status.com/",
+      "region": "header"
+    },
+    {
+      "text": "Terms & privacy",
+      "href": "https://app.notion.com/p/28ffdd083dc3473e9c2da6ec011b58ac",
+      "region": "header"
+    },
+    {
+      "text": "Your privacy rights",
+      "href": "https://www.notion.com/trust/privacy-policy#california",
+      "region": "header"
+    },
+    {
+      "text": "Developers",
+      "href": "https://developers.notion.com/",
+      "region": "header"
+    },
+    {
+      "text": "English (US)",
+      "href": "https://www.notion.com/en-US",
+      "region": "footer"
+    },
+    {
+      "text": "Bahasa Indonesia",
+      "href": "https://www.notion.com/id",
+      "region": "footer"
+    },
+    {
+      "text": "Dansk",
+      "href": "https://www.notion.com/da",
+      "region": "footer"
+    },
+    {
+      "text": "Deutsch",
+      "href": "https://www.notion.com/de",
+      "region": "footer"
+    },
+    {
+      "text": "English (UK)",
+      "href": "https://www.notion.com/en-GB",
+      "region": "footer"
+    },
+    {
+      "text": "Español (España)",
+      "href": "https://www.notion.com/es-ES",
+      "region": "footer"
+    },
+    {
+      "text": "Español (Latinoamérica)",
+      "href": "https://www.notion.com/es",
+      "region": "footer"
+    },
+    {
+      "text": "Français (France)",
+      "href": "https://www.notion.com/fr",
+      "region": "footer"
+    },
+    {
+      "text": "Italiano",
+      "href": "https://www.notion.com/it",
+      "region": "footer"
+    },
+    {
+      "text": "Nederlands",
+      "href": "https://www.notion.com/nl",
+      "region": "footer"
+    },
+    {
+      "text": "Norsk",
+      "href": "https://www.notion.com/nb",
+      "region": "footer"
+    },
+    {
+      "text": "Português (Brasil)",
+      "href": "https://www.notion.com/pt",
+      "region": "footer"
+    },
+    {
+      "text": "Suomi",
+      "href": "https://www.notion.com/fi",
+      "region": "footer"
+    },
+    {
+      "text": "Svenska",
+      "href": "https://www.notion.com/sv",
+      "region": "footer"
+    },
+    {
+      "text": "Tiếng Việt",
+      "href": "https://www.notion.com/vi",
+      "region": "footer"
+    },
+    {
+      "text": "עברית",
+      "href": "https://www.notion.com/he",
+      "region": "footer"
+    },
+    {
+      "text": "العربية",
+      "href": "https://www.notion.com/ar",
+      "region": "footer"
+    },
+    {
+      "text": "ภาษาไทย",
+      "href": "https://www.notion.com/th",
+      "region": "footer"
+    },
+    {
+      "text": "한국어",
+      "href": "https://www.notion.com/ko",
+      "region": "footer"
+    },
+    {
+      "text": "日本語",
+      "href": "https://www.notion.com/ja",
+      "region": "footer"
+    },
+    {
+      "text": "简体中文",
+      "href": "https://www.notion.com/zh-CN",
+      "region": "footer"
+    },
+    {
+      "text": "繁體中文",
+      "href": "https://www.notion.com/zh-TW",
+      "region": "footer"
+    }
+  ],
+  "sectionCount": 4,
+  "sections": [
+    {
+      "idx": 0,
+      "id": null,
+      "className": "e_tYXa_layout MTkR5a_sectionLayout",
+      "heading": "Notion knows what your agents don’t.",
+      "top": 1472,
+      "height": 695,
+      "width": 1400,
+      "bg": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    },
+    {
+      "idx": 1,
+      "id": null,
+      "className": "e_tYXa_layout",
+      "heading": "All your context, in one place.",
+      "top": 2327,
+      "height": 756,
+      "width": 1400,
+      "bg": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    },
+    {
+      "idx": 2,
+      "id": null,
+      "className": "e_tYXa_layout MTkR5a_sectionLayout",
+      "heading": "The smartest teams already work this way.",
+      "top": 3243,
+      "height": 701,
+      "width": 1400,
+      "bg": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    },
+    {
+      "idx": 3,
+      "id": null,
+      "className": "e_tYXa_layout",
+      "heading": "Join the new way of working.",
+      "top": 4104,
+      "height": 161,
+      "width": 1400,
+      "bg": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    }
+  ],
+  "videoCount": 1,
+  "videos": [
+    {
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/brain/thinking.mp4",
+      "poster": "https://www.notion.com/front-static/pages/product/dollywood/brain/thinking.png",
+      "autoplay": false,
+      "loop": false,
+      "muted": true,
+      "rect": {
+        "x": 511.4659118652344,
+        "y": 2727.602294921875,
+        "width": 79.75,
+        "height": 79.75,
+        "top": 2727.602294921875,
+        "right": 591.2159118652344,
+        "bottom": 2807.352294921875,
+        "left": 511.4659118652344
+      }
+    }
+  ],
+  "imgCount": 88,
+  "imgs": [
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdesktop-wallpaper.jpg&w=1920&q=75",
+      "naturalW": 1391,
+      "naturalH": 782,
+      "renderW": 1252,
+      "renderH": 783
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/hero/workspace-icon.svg",
+      "naturalW": 14,
+      "naturalH": 14,
+      "renderW": 12,
+      "renderH": 12
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-1.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 20,
+      "renderH": 20
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-2.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 20,
+      "renderH": 20
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-3.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 20,
+      "renderH": 20
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-4.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 20,
+      "renderH": 20
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fhero%2Fambitions-cover.jpg&w=2048&q=75",
+      "naturalW": 500,
+      "naturalH": 100,
+      "renderW": 794,
+      "renderH": 158
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/amplitude.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 32,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fzendesk%403x.png&w=96&q=75",
+      "naturalW": 48,
+      "naturalH": 48,
+      "renderW": 32,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdock-icons%2Ffinder%403x.png&w=128&q=75",
+      "naturalW": 64,
+      "naturalH": 64,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdock-icons%2Fsafari%403x.png&w=128&q=75",
+      "naturalW": 64,
+      "naturalH": 64,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdock-icons%2Fnotion-ios.png&w=128&q=75",
+      "naturalW": 64,
+      "naturalH": 64,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdock-icons%2Fchatgpt%403x.png&w=128&q=75",
+      "naturalW": 64,
+      "naturalH": 64,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fdock-icons%2Fgrokbot%403x.png&w=128&q=75",
+      "naturalW": 64,
+      "naturalH": 64,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/claude-round-dark.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/muse-round.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fgrokbot-round%403x.png&w=96&q=75",
+      "naturalW": 68,
+      "naturalH": 68,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/chatgpt-round-light.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/claude-round-dark.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 57,
+      "renderH": 57
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fgemini-round.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fgrokbot-round%403x.png&w=96&q=75",
+      "naturalW": 68,
+      "naturalH": 68,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/muse-round.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/claude-round-dark.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/chatgpt-round-light.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fgrokbot-round%403x.png&w=96&q=75",
+      "naturalW": 68,
+      "naturalH": 68,
+      "renderW": 63,
+      "renderH": 63
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fgemini-round.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 63,
+      "renderH": 63
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/snowflake.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fclay%403x.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 63,
+      "renderH": 63
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/slack.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/ramp.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 63,
+      "renderH": 63
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/figma.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/github.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/gmail.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 59,
+      "renderH": 59
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/jira.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/box.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 58,
+      "renderH": 58
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/hex.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/amplitude.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 60,
+      "renderH": 60
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/hubspot.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 63,
+      "renderH": 63
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/slack.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/brain/jira-mark.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/brain/zendesk-mark.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fsalesforce%403x.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/brain/ramp-mark.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 62,
+      "renderH": 62
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/hex.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fonedrive%403x.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/intercom-opaque.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/snowflake.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/hubspot.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/gmail.svg",
+      "naturalW": 80,
+      "naturalH": 80,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fcanva%403x.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://www.notion.com/_next/image?url=%2Ffront-static%2Fpages%2Fproduct%2Fdollywood%2Fapp-icons%2Fmicrosoft-teams%403x.png&w=3840&q=75",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 19,
+      "renderH": 19
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/3zavyAGZ67YSTJs7LH0jn1/6f52343e7c0945322546baa435ae2050/OpenAI.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "OpenAI",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6gu2Rybt4VdhS2GEEA99PO/da29ed051a3b0821f5dac4868dcb4403/OpenAI-homepage-cropped.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/7lU6Lrwf86siniS3icZZKR/79b9fe309b71b2b41be8e33de7b88ff2/A24.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "A24",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/4aacFfCek6OBBghMJHaBSk/9cb5eb86db70a11dbb6bc62b6535293b/a24-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 84,
+      "renderH": 24
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/j57CZ5ciTV5mwfiyBVsco/d7bb8b09c41e79e88e0f779651a69569/Figma.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Figma",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6T4QxYfpIzIbZgWUSa5Rb1/8c6cb40bbf2304f8486222d777314b83/Figma_Wordmark__Black_.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/8vxjYALg8OWBMbAyeNlZ9/ca84dac8d71deb8c8be600001e6f1e4f/Ramp_Gradient.png?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Ramp",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/4KBpzIRuWO9Bkoho07RwHW/7e608b80b697431b92ffb144e545cf3c/Ramp.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/1TMWVW96F7DHq96kdR3sO8/c3adc19c5e2e957e786b210c52e59879/Cursor.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Cursor",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5zvQQUAMUwmWaGbC9qhXpK/633c8d40bbbb2b42faec7ea3339788ff/cursor-logo-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/7j4uWN7TeeT5K1hfA7QQ8Z/ff4b4e35313f844e14dde928161541d1/Substack.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Substack",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6ZbZcPA6g5hFrPMbOPfraR/ef4bc2c92ed55a60c9609900717d3755/substack-wordmark-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5vT4oWaoc3cYXt1Uzmjx1z/76b1d3f1306594b042dfa800e878f6ed/Nvidia.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Nvidia",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/27zUO0UMDpEBMwPKUUilFH/daba398de4e970fcda7a138ff09d480a/Nvidia.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5UJ3aTQZxzU7xwYb1yJAiy/2fa9087870066c47ce8ba5f173f4cd53/clay.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Clay",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/4ljglPuQFOp4jC8kIacMa1/73c44685b85c73a717baac0329633d59/clay-mono-black.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5mAGF7IcKyQDeMDG4ZyH8w/d2fffba160230107d41a5bde1db80bfc/Lamborghini.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Automobili Lamborghini",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/2Srehy5L0uv68kHfd341sB/b486900e403e6bd0b4cd29bca21d79b4/lamborghini-script-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/7oXCbGxROmxs7GtqwXi8bU/6bcf6d2b74dcf2459288a8fd6c5d7afd/David-Zwirner.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "David Zwirner, Inc.",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5PYK3Lg8UW2Pk5pjMSo0oo/386446de76c143e694ec9790807eff7e/david-zwirner-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/1tWcIEWBNulGJsuj195XW3/42f32f10af2c1d530012a88c141f9232/Vercel.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Vercel",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6NEhbP27yAbhvWdLKPHTFV/6978b1603c567d69f5fe7b4895b1d30f/Vercel.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/1NXufuOtUMvki8euXsautb/2734735655e4a33f1e5a83ef8393269e/Faire.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Faire",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/2lvHXS3UJ5sJscJTW8GTpc/c22ac415979069ab3be881b2749e0d77/Faire_logo_-_black.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 84,
+      "renderH": 24
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/2dAJqtE8NY4SnT7h2EnkV5/c86127467c20b858859fa65b71651337/Lovable.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "Lovable",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/5noP5n1Gp9wULYfUEzujKv/49d56f55c09d72488606d57671e7d8c4/full-logo--black.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6tpcbLv30DFwUFeqHVZplH/23099dee1b7d06d69a6b80c3ca8d06eb/Goop.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    },
+    {
+      "alt": "goop, Inc.",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6mSBovk8ZRupLUOZtSu9vp/2bc7912e143755ee406413ab0b9e0b68/goop-mono.svg",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 112,
+      "renderH": 32
+    },
+    {
+      "alt": "",
+      "src": "https://images.ctfassets.net/spoqsaf9291f/6ZQBPZQaJDvyOAQSznxhul/622665f464d991616701e437d2bc18a4/Discord.jpg?w=3840&q=55&fm=webp",
+      "naturalW": 0,
+      "naturalH": 0,
+      "renderW": 400,
+      "renderH": 550
+    }
+  ],
+  "sticky": [
+    {
+      "tag": "HEADER",
+      "cls": "n7b-xa_header hYLoNa_sectionBackground",
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "100",
+      "height": 64
+    },
+    {
+      "tag": "NAV",
+      "cls": "QYbyBq_navigation hYLoNa_sectionBackground QYbyBq_notionNeueLayout",
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "100",
+      "height": 64
+    }
+  ]
+}

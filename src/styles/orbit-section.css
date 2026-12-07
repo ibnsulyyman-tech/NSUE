@@ -1,0 +1,145 @@
+/* ============================================================================
+   NSUE Orbit Showcase Section (Section 2)
+   Counter-clockwise oval orbit, card fade mask, row & chat bubble entrances
+   ============================================================================ */
+
+.nsue-orbit-stage {
+  --orbit-rx: 148px;
+  --orbit-ry: 185px;
+  --orbit-icon-size: 44px;
+  --orbit-duration: 30s;
+  position: relative;
+  width: 100%;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: clip;
+  padding-block: 36px 56px;
+}
+
+@media (min-width: 640px) {
+  .nsue-orbit-stage {
+    --orbit-rx: 290px;
+    --orbit-ry: 195px;
+    --orbit-icon-size: 60px;
+    min-height: 580px;
+    padding-block: 44px 64px;
+  }
+}
+
+@media (min-width: 960px) {
+  .nsue-orbit-stage {
+    --orbit-rx: 400px;
+    --orbit-ry: 205px;
+    --orbit-icon-size: 74px;
+    min-height: 600px;
+  }
+}
+
+.nsue-orbit-rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: scaleY(calc(var(--orbit-ry) / var(--orbit-rx)));
+  transform-origin: 50% 50%;
+}
+
+.nsue-orbit-motion {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--orbit-icon-size);
+  height: var(--orbit-icon-size);
+  margin-top: calc(var(--orbit-icon-size) / -2);
+  margin-left: calc(var(--orbit-icon-size) / -2);
+  animation: nsueIconOrbit var(--orbit-duration) linear infinite;
+  animation-delay: calc(-1 * (var(--orbit-index) / 12) * var(--orbit-duration));
+  will-change: transform;
+}
+
+.nsue-orbit-badge {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 0.175px 1.041px rgba(0, 0, 0, 0.01),
+    0 0.8px 2.925px rgba(0, 0, 0, 0.02),
+    0 2.025px 7.847px rgba(0, 0, 0, 0.027),
+    0 4px 18px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform: scaleY(calc(var(--orbit-rx) / var(--orbit-ry)));
+}
+
+@keyframes nsueIconOrbit {
+  0% {
+    transform: rotate(90deg) translateX(var(--orbit-rx)) rotate(-90deg);
+  }
+  100% {
+    transform: rotate(-270deg) translateX(var(--orbit-rx)) rotate(270deg);
+  }
+}
+
+.nsue-orbit-card-mask {
+  mask-image: linear-gradient(to bottom, #000000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000000 76%, transparent 100%);
+}
+
+@keyframes nsueRowEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nsue-row-enter {
+  animation: nsueRowEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nsueBubbleEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nsue-bubble-question {
+  animation: nsueBubbleEnter 0.5s ease-out 0.3s both;
+}
+
+.nsue-bubble-reply {
+  animation: nsueBubbleEnter 0.5s ease-out 1.3s both;
+}
+
+.nsue-orbit-paused *,
+.nsue-orbit-paused *::before,
+.nsue-orbit-paused *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nsue-orbit-motion {
+    animation-play-state: paused !important;
+  }
+  .nsue-row-enter,
+  .nsue-bubble-question,
+  .nsue-bubble-reply {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

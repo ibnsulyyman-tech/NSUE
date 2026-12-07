@@ -1,0 +1,66 @@
+/* ============================================================================
+   DESIGN SYSTEM 3: Developer Cobalt Blueprint
+   Scoped strictly to [data-design-system="developer-cobalt"]
+   Routes: /product/dev
+   ============================================================================ */
+
+[data-design-system="developer-cobalt"] {
+  --ds-font-display: "NotionInter", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-body: "NotionInter", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-serif: Georgia, "Times New Roman", serif;
+  --ds-font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ds-bg-canvas: #005a34;
+  --ds-bg-surface: #004729;
+  --ds-bg-secondary: rgba(255, 255, 255, 0.1);
+  --ds-bg-hover: rgba(255, 255, 255, 0.16);
+  --ds-bg-menu-btn: rgba(255, 255, 255, 0.1);
+  --ds-bg-banner: #003d23;
+
+  --ds-text-primary: #ffffff;
+  --ds-text-subhead: rgba(255, 255, 255, 0.92);
+  --ds-text-muted: rgba(255, 255, 255, 0.72);
+  --ds-text-active: #ffffff;
+
+  --ds-btn-primary-bg: #ffffff;
+  --ds-btn-primary-bg-hover: #eef6f1;
+  --ds-btn-primary-fg: #006837;
+  --ds-btn-secondary-bg: transparent;
+  --ds-btn-secondary-bg-hover: rgba(255, 255, 255, 0.12);
+  --ds-btn-secondary-fg: #ffffff;
+  --ds-btn-radius: 6px;
+  --ds-btn-height: 40px;
+  --ds-btn-compact-height: 34px;
+  --ds-btn-padding: 8px 18px;
+
+  --ds-border-hairline: rgba(255, 255, 255, 0.22);
+  --ds-border-popover: rgba(255, 255, 255, 0.25);
+  --ds-shadow-popover: 0 18px 36px rgba(0, 40, 22, 0.48);
+  --ds-focus-ring: 0 0 0 2px #005a34, 0 0 0 4px #ffffff;
+  --ds-radius-card: 10px;
+  --ds-radius-popover: 10px;
+  --ds-radius-banner: 6px;
+
+  --ds-content-max: 1252px;
+  --ds-header-height: 64px;
+  --ds-section-gap: 96px;
+
+  --ds-h1-size: 64px;
+  --ds-h1-lh: 68px;
+  --ds-h1-weight: 700;
+  --ds-h2-size: 36px;
+  --ds-h2-lh: 42px;
+  --ds-h2-weight: 700;
+  --ds-h3-size: 18px;
+  --ds-h3-lh: 24px;
+  --ds-h3-weight: 600;
+  --ds-body-size: 16px;
+  --ds-body-lh: 24px;
+}
+
+@media (max-width: 599px) {
+  [data-design-system="developer-cobalt"] {
+    --ds-h1-size: 40px;
+    --ds-h1-lh: 44px;
+  }
+}

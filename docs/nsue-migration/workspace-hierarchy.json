@@ -1,0 +1,253 @@
+{
+  "audit_date": "2026-12-02",
+  "workspace": {
+    "id": "f376b774-1b30-8129-9c89-0003b63510af",
+    "name": "NSUE"
+  },
+  "teamspaces": [
+    {
+      "id": "4286b774-1b30-81d4-9595-004216109fc3",
+      "name": "NSUE HQ",
+      "role": "owner",
+      "root_page": {
+        "id": "a5e6b7741b308306a966815cd2f7459b",
+        "title": "Teamspace Home",
+        "type": "page",
+        "children": [
+          {
+            "id": "4276b7741b3081b8844fc9d23cd1de49",
+            "title": "NSUE — Digital Administration Headquarters",
+            "type": "page",
+            "children": [
+              {
+                "id": "4276b7741b30818b8c21f90b417c4834",
+                "title": "NSUE Executive Onboarding",
+                "type": "page"
+              },
+              {
+                "id": "4276b7741b30816f9ae7ec5ca748ad09",
+                "title": "Operational Templates",
+                "type": "page",
+                "children": [
+                  {
+                    "id": "4276b7741b30811299d7fb628790b6f1",
+                    "title": "Template: Official Meeting Minutes",
+                    "icon": "📝",
+                    "type": "page"
+                  },
+                  {
+                    "id": "4276b7741b308139ab55d20e67c4e074",
+                    "title": "Template: Project Brief",
+                    "icon": "📌",
+                    "type": "page"
+                  },
+                  {
+                    "id": "4276b7741b3081aab82de2089ae77a3e",
+                    "title": "Template: Weekly Executive Report",
+                    "icon": "📊",
+                    "type": "page"
+                  }
+                ]
+              },
+              {
+                "id": "42a6b7741b30817ba27dfe13063b6a7e",
+                "title": "Secretariat Duty Roster & Operating Hours",
+                "type": "page"
+              },
+              {
+                "id": "42a6b7741b308159a83ec46b9c4b9525",
+                "title": "System Areas & Core Databases",
+                "type": "page",
+                "children": [
+                  {
+                    "id": "4276b7741b30818495e2dd6004a07050",
+                    "title": "NSUE Institutional Memory and Continuity",
+                    "type": "page",
+                    "children": [
+                      {
+                        "id": "4276b7741b3081b595ced7db99154d96",
+                        "title": "Handover Register",
+                        "type": "database",
+                        "collection_url": "collection://4276b774-1b30-8135-8aef-000b166b05e3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "4276b7741b3081de84efc4c07ac59133",
+                    "title": "Quick Capture Workflow Guide",
+                    "type": "page"
+                  },
+                  {
+                    "id": "4276b7741b30811687ecd402ee5d7549",
+                    "title": "Executive Directory",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c",
+                    "row_count": 11
+                  },
+                  {
+                    "id": "4276b7741b308192864bd456ce4f80b0",
+                    "title": "Executive Task Register",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+                  },
+                  {
+                    "id": "4276b7741b308179b96acb7ad0714e7c",
+                    "title": "Meetings and Minutes",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+                  },
+                  {
+                    "id": "4276b7741b3081d483eef370ee55b86d",
+                    "title": "Decisions and Resolutions Register",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-81b3-9db4-000b4832d694"
+                  },
+                  {
+                    "id": "4276b7741b3081929599efbb7236bb58",
+                    "title": "Executive Activity Reports",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-816b-8456-000bce85f40f"
+                  },
+                  {
+                    "id": "4276b7741b308161aad0f70f063c2351",
+                    "title": "Egyptian Universities and Nigerian Student Representation",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-817f-aee3-000b8b24df30"
+                  },
+                  {
+                    "id": "4276b7741b3081ba8dccfa95eca0f229",
+                    "title": "Institutional Relations and Contacts",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-819a-b3d3-000b4d64d9cd"
+                  },
+                  {
+                    "id": "4276b7741b3081aebc77ddbe4c0eb33b",
+                    "title": "Projects, Programmes and Events",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+                  },
+                  {
+                    "id": "4276b7741b308106a9b6fa439b9aa17b",
+                    "title": "Media, Announcements and Communications",
+                    "type": "database",
+                    "collection_url": "collection://4276b774-1b30-81dc-8073-000b15d02d38"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "private_top_level_pages": [
+    {
+      "id": "4276b7741b3081e6a71df39e938e54b7",
+      "title": "Office of the Presidency",
+      "icon": "🏛️",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b3081859a78e7ed56b61aed",
+      "title": "Office of the General Secretary",
+      "icon": "📋",
+      "category": "executive_office",
+      "children": [
+        {
+          "id": "4276b7741b3081c0bda1e96fc1f0c779",
+          "title": "System Architecture & Build Documentation",
+          "type": "page"
+        },
+        {
+          "id": "4276b7741b3081a1a335d2da6f1912eb",
+          "title": "NSUE — Administrative Quick Capture",
+          "type": "database",
+          "collection_url": "collection://4276b774-1b30-814a-a892-000bc3cd510f"
+        }
+      ]
+    },
+    {
+      "id": "4276b7741b30815eb367fe83cd24a2d8",
+      "title": "Office of the Education Secretary",
+      "icon": "🎓",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b308179b3f3e04aa6049c24",
+      "title": "Office of the Public Relations Officer (PRO)",
+      "icon": "📣",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b3081368995c5792e3c8396",
+      "title": "Office of the Financial Secretary",
+      "icon": "💼",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b3081d7af9ce35aa6c6d4ea",
+      "title": "Office of the International Affairs Secretary",
+      "icon": "🌍",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b30818bac09ff9f8f3cd101",
+      "title": "Office of the Women Affairs Secretary",
+      "icon": "🤝",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b308162932bc81260f2662c",
+      "title": "Office of the Social Secretary",
+      "icon": "🎭",
+      "category": "executive_office"
+    },
+    {
+      "id": "42a6b7741b30815a9f10fd17e09272e5",
+      "title": "Office of the Sports Secretary",
+      "icon": "⚽",
+      "category": "executive_office"
+    },
+    {
+      "id": "4276b7741b30819ea424cd2647db8b96",
+      "title": "Finance and Budget",
+      "icon": "💼",
+      "category": "restricted_functional",
+      "children": [
+        {
+          "id": "4276b7741b30818fad7fe75e8fc8f3d6",
+          "title": "Finance and Budget Records",
+          "type": "database",
+          "collection_url": "collection://4276b774-1b30-8129-9830-000b7e80d67d"
+        }
+      ]
+    },
+    {
+      "id": "4276b7741b308153b72ad523f6c82ee6",
+      "title": "Student Enquiries and Support",
+      "icon": "🛡️",
+      "category": "restricted_functional",
+      "children": [
+        {
+          "id": "4276b7741b3081d59275f7f22cbff617",
+          "title": "Student Enquiries and Support Cases",
+          "type": "database",
+          "collection_url": "collection://4276b774-1b30-81dc-a2d5-000b417679b5"
+        }
+      ]
+    },
+    {
+      "id": "4276b7741b3081518f46fb89d798ccae",
+      "title": "President Dashboard",
+      "icon": "⭐",
+      "category": "role_dashboard"
+    },
+    {
+      "id": "4276b7741b3081a2a00cfbf6a2a22f1c",
+      "title": "General Secretary Dashboard",
+      "icon": "📋",
+      "category": "role_dashboard"
+    }
+  ],
+  "shared_pages": []
+}

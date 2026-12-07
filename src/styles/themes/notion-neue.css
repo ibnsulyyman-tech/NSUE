@@ -1,0 +1,86 @@
+/* ============================================================================
+   DESIGN SYSTEM 1: Notion Neue (Tatami / notionNeue)
+   Scoped strictly to [data-design-system="notion-neue"]
+   Sources: reference-archive/notion-website/styles/design-tokens/homepage-tokens.json
+            reference-archive/notion-website/styles/typography/typography-scale.json
+            reference-archive/notion-website/styles/layouts/homepage-layout-metrics.json
+   ============================================================================ */
+
+[data-design-system="notion-neue"] {
+  /* Font stacks (Die Grotesk / NotionInter with documented Inter fallback) */
+  --ds-font-display: "Die Grotesk", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-body: "NotionInter", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-serif: Georgia, "Times New Roman", serif;
+  --ds-font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Observed --tatami-* & computed colors (Nigerian Green & White accents) */
+  --ds-bg-canvas: #ffffff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-secondary: #f2f7f4; /* soft green-tinted white */
+  --ds-bg-hover: #e2efe7;     /* gentle green-tinted hover */
+  --ds-bg-menu-btn: #f9f9f8;  /* --tatami-color-menu-button-background */
+  --ds-bg-banner: #f2f7f4;
+
+  --ds-text-primary: rgba(0, 0, 0, 0.95);
+  --ds-text-subhead: rgba(0, 0, 0, 0.898);
+  --ds-text-muted: #78736f;   /* --tatami-color-gray-500 */
+  --ds-text-active: #006837;  /* dark Nigerian green */
+
+  /* Primary & Secondary Pill CTAs (Nigerian Green & White) */
+  --ds-btn-primary-bg: #008751;
+  --ds-btn-primary-bg-hover: #006b3f;
+  --ds-btn-primary-fg: #ffffff;
+  --ds-btn-secondary-bg: #eef6f1;
+  --ds-btn-secondary-bg-hover: #dcece2;
+  --ds-btn-secondary-fg: #006837;
+  --ds-btn-radius: 9999.01px;
+  --ds-btn-height: 44px;
+  --ds-btn-compact-height: 32px;
+  --ds-btn-padding: 6px 23px;
+
+  /* Borders & Shadows */
+  --ds-border-hairline: rgba(0, 0, 0, 0.1);
+  --ds-border-popover: rgba(0, 0, 0, 0.08);
+  --ds-shadow-popover: 0 14px 28px -6px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --ds-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #008751;
+  --ds-radius-card: 16px;
+  --ds-radius-popover: 16px;
+  --ds-radius-banner: 0.75rem; /* --tatami-border-banner-radius */
+
+  /* Layout & Typography Scale */
+  --ds-content-max: 1252px;
+  --ds-header-height: 64px;
+  --ds-section-gap: 160px;
+
+  --ds-h1-size: 80px;
+  --ds-h1-lh: 80px;
+  --ds-h1-weight: 500;
+  --ds-h2-size: 54px;
+  --ds-h2-lh: 56px;
+  --ds-h2-weight: 500;
+  --ds-h3-size: 16px;
+  --ds-h3-lh: 24px;
+  --ds-h3-weight: 500;
+  --ds-body-size: 16px;
+  --ds-body-lh: 24px;
+}
+
+@media (max-width: 1079px) {
+  [data-design-system="notion-neue"] {
+    --ds-h1-size: 64px;
+    --ds-h1-lh: 64px;
+    --ds-h2-size: 42px;
+    --ds-h2-lh: 46px;
+    --ds-section-gap: 112px;
+  }
+}
+
+@media (max-width: 599px) {
+  [data-design-system="notion-neue"] {
+    --ds-h1-size: 40px;
+    --ds-h1-lh: 40px;
+    --ds-h2-size: 32px;
+    --ds-h2-lh: 36px;
+    --ds-section-gap: 80px;
+  }
+}

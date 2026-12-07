@@ -1,0 +1,2046 @@
+{
+  "audit_date": "2026-12-02",
+  "databases": {
+    "Executive Directory": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b30811687ecd402ee5d7549?pvs=204",
+      "collection_url": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 11,
+      "properties": {
+        "Active / Inactive": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Appointment Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Completed Tasks": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Current Office Holder": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Executive Name": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Meetings Attended": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Meetings Attended Count": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Notion Account / Member": {
+          "notion_type": "person",
+          "target_supabase_type": "uuid[] (users)"
+        },
+        "Office": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Office of the Presidency",
+            "Office of the General Secretary",
+            "Office of the Education Secretary",
+            "Office of the Public Relations Officer (PRO)",
+            "Office of the Financial Secretary",
+            "Office of the International Affairs Secretary",
+            "Office of the Women Affairs Secretary",
+            "Office of the Social Secretary",
+            "Office of the Sports Secretary"
+          ]
+        },
+        "Office / Position": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "President",
+            "Vice President",
+            "General Secretary",
+            "Assistant General Secretary",
+            "Education Secretary 1",
+            "Education Secretary 2",
+            "Financial Secretary",
+            "International Affairs Secretary",
+            "Women Affairs Secretary",
+            "Social Secretary",
+            "PRO 1",
+            "PRO 2",
+            "Sports Secretary"
+          ]
+        },
+        "Official Email": {
+          "notion_type": "email",
+          "target_supabase_type": "text"
+        },
+        "Outstanding Tasks": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Overdue Tasks": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Projects Led": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Projects per Executive": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Related Reports": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-816b-8456-000bce85f40f"
+        },
+        "Related Tasks": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Reporting Frequency": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Weekly",
+            "Bi-weekly",
+            "Monthly",
+            "As Required"
+          ]
+        },
+        "Responsibilities": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Role Description": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Tasks per Executive": {
+          "notion_type": "rollup",
+          "target_supabase_type": "computed / materialized view"
+        },
+        "Term Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Active",
+            "Incoming",
+            "Transitioning",
+            "Completed",
+            "Vacant"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-81bf-ac8d-000c10366271",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        },
+        {
+          "name": "Council Overview",
+          "type": "table",
+          "url": "view://4276b774-1b30-815a-827d-000ca5f8c32a",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": true
+        }
+      ]
+    },
+    "Executive Task Register": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b308192864bd456ce4f80b0?pvs=204",
+      "collection_url": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Approval Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Draft",
+            "Awaiting Approval",
+            "Approved",
+            "Rejected"
+          ]
+        },
+        "Assigned By": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "President",
+            "Vice President",
+            "General Secretary",
+            "Executive Council",
+            "Committee",
+            "Self-Assigned",
+            "Other"
+          ]
+        },
+        "Completed Flag": {
+          "notion_type": "formula",
+          "target_supabase_type": "generated / computed column"
+        },
+        "Completion Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Completion Evidence": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Date Created": {
+          "notion_type": "created_time",
+          "target_supabase_type": "timestamptz"
+        },
+        "Department / Office": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Office of the Presidency",
+            "General Secretariat",
+            "Education",
+            "Finance",
+            "International Affairs",
+            "Women Affairs",
+            "Social",
+            "Public Relations",
+            "Sports",
+            "Executive Council"
+          ]
+        },
+        "Due Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Last Updated": {
+          "notion_type": "last_edited_time",
+          "target_supabase_type": "timestamptz"
+        },
+        "Outstanding Flag": {
+          "notion_type": "formula",
+          "target_supabase_type": "generated / computed column"
+        },
+        "Overdue Flag": {
+          "notion_type": "formula",
+          "target_supabase_type": "generated / computed column"
+        },
+        "Priority": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Urgent",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        "Progress Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Related Decision": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81b3-9db4-000b4832d694"
+        },
+        "Related Meeting": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Related Project": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Responsible Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Source Quick Capture": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-814a-a892-000bc3cd510f"
+        },
+        "Start Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Status": {
+          "notion_type": "status",
+          "target_supabase_type": "text (status option)"
+        },
+        "Supporting Documents": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        },
+        "Task Description": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Task Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8101-9327-000c78e13e1c",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-81a4-ab89-000cd5984b5a",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "General Secretary — All Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-81e4-84b5-000c744e41d3",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "My Assigned Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-81c7-bbaa-000c74be7516",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Tasks by Executive",
+          "type": "table",
+          "url": "view://4276b774-1b30-81e6-ad75-000c1e7a06a7",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Tasks by Department",
+          "type": "table",
+          "url": "view://4276b774-1b30-817f-bbb2-000c7b5a2bd0",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Pending Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-810a-a200-000c9f635e97",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "In Progress",
+          "type": "table",
+          "url": "view://4276b774-1b30-8190-962f-000cf41ac805",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Awaiting Approval",
+          "type": "table",
+          "url": "view://4276b774-1b30-8136-aeea-000c692123c4",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Overdue Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-818c-a84c-000cd5bc07d0",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Completed Tasks",
+          "type": "table",
+          "url": "view://4276b774-1b30-81c1-938c-000c4bc2431a",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Upcoming Deadlines",
+          "type": "table",
+          "url": "view://4276b774-1b30-810b-b206-000cec2ce55a",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Board View by Status",
+          "type": "board",
+          "url": "view://4276b774-1b30-8173-a7a3-000c17de26d7",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": true
+        },
+        {
+          "name": "Calendar View by Deadline",
+          "type": "calendar",
+          "url": "view://4276b774-1b30-81e0-9db7-000cfc59bab8",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Meetings and Minutes": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b308179b96acb7ad0714e7c?pvs=204",
+      "collection_url": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Action Items": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Agenda": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Approval Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Draft",
+            "Awaiting Approval",
+            "Approved",
+            "Rejected"
+          ]
+        },
+        "Attachments": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        },
+        "Attendees": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Chairperson": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Decisions": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81b3-9db4-000b4832d694"
+        },
+        "Discussion Summary": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "End Time": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Location / Meeting Link": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Meeting Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Meeting Month": {
+          "notion_type": "formula",
+          "target_supabase_type": "generated / computed column"
+        },
+        "Meeting Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Meeting Type": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Executive Council Meeting",
+            "Emergency Meeting",
+            "Committee Meeting",
+            "Institutional Meeting",
+            "Student Consultation",
+            "General Meeting",
+            "Other"
+          ]
+        },
+        "Minutes Prepared By": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Next Meeting Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Related Organisations": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-819a-b3d3-000b4d64d9cd"
+        },
+        "Related Project": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Source Quick Captures": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-814a-a892-000bc3cd510f"
+        },
+        "Start Time": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8153-9c3b-000caa49bee4",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Meetings",
+          "type": "table",
+          "url": "view://4276b774-1b30-81cb-85e2-000c19f641bc",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Upcoming Meetings",
+          "type": "table",
+          "url": "view://4276b774-1b30-81d6-ad4f-000c68dc8edf",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Past Meetings",
+          "type": "table",
+          "url": "view://4276b774-1b30-81b5-8484-000c3ac42c62",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Executive Meetings",
+          "type": "table",
+          "url": "view://4276b774-1b30-8151-90d5-000cd0d9d94a",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Institutional Meetings",
+          "type": "table",
+          "url": "view://4276b774-1b30-81e4-b75c-000c9db87ba6",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Calendar View",
+          "type": "calendar",
+          "url": "view://4276b774-1b30-8100-bae7-000c6d993b7c",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Decisions and Resolutions Register": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081d483eef370ee55b86d?pvs=204",
+      "collection_url": "collection://4276b774-1b30-81b3-9db4-000b4832d694",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Approval Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Proposal / Draft",
+            "Awaiting Approval",
+            "Approved",
+            "Rejected",
+            "Superseded"
+          ]
+        },
+        "Approved By": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Pending",
+            "President",
+            "Executive Council",
+            "General Assembly",
+            "Not Applicable"
+          ]
+        },
+        "Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Decision Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Decision-Making Body": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Executive Council",
+            "General Assembly",
+            "Emergency Council",
+            "Finance Committee",
+            "Education Committee",
+            "Presidential Directive",
+            "Other"
+          ]
+        },
+        "Description": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Implementation Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Not Started",
+            "Under Implementation",
+            "Completed",
+            "On Hold",
+            "Superseded"
+          ]
+        },
+        "Meeting Source": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Proposed By": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Related Tasks": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Responsible Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Review Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Source Quick Capture": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-814a-a892-000bc3cd510f"
+        },
+        "Supporting Documents": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8196-bccc-000cbf2da65d",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Decisions",
+          "type": "table",
+          "url": "view://4276b774-1b30-8141-918e-000c8d258a58",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Awaiting Approval",
+          "type": "table",
+          "url": "view://4276b774-1b30-81b0-a2b7-000c1f5dfdac",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Approved Decisions",
+          "type": "table",
+          "url": "view://4276b774-1b30-8193-97da-000cf6c66175",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Decisions Under Implementation",
+          "type": "table",
+          "url": "view://4276b774-1b30-81f5-ac1d-000c513b07c8",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Completed Decisions",
+          "type": "table",
+          "url": "view://4276b774-1b30-811e-9b4e-000cc8143eef",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Superseded Decisions",
+          "type": "table",
+          "url": "view://4276b774-1b30-81e5-876b-000c6d45a68f",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Executive Activity Reports": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081929599efbb7236bb58?pvs=204",
+      "collection_url": "collection://4276b774-1b30-816b-8456-000bce85f40f",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Achievements": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Challenges": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Next Period Priorities": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Office": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "President",
+            "Vice President",
+            "General Secretary",
+            "Education Secretary 1",
+            "Education Secretary 2",
+            "Financial Secretary",
+            "International Affairs Secretary",
+            "Women Affairs Secretary",
+            "Social Secretary",
+            "PRO 1",
+            "Sports Secretary"
+          ]
+        },
+        "Outstanding Tasks": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Related Tasks": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Report Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Reporting Period": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Weekly",
+            "Bi-weekly",
+            "Monthly",
+            "Special Report"
+          ]
+        },
+        "Review Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Pending Review",
+            "Reviewed",
+            "Revision Required"
+          ]
+        },
+        "Reviewed By": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Pending",
+            "President",
+            "General Secretary",
+            "Executive Council"
+          ]
+        },
+        "Submission Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Support Required": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Tasks Completed": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Tasks In Progress": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-81be-9ec8-000ceb82a9a1",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Reports",
+          "type": "table",
+          "url": "view://4276b774-1b30-8160-94bd-000ca1fd9a71",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Reports by Executive",
+          "type": "table",
+          "url": "view://4276b774-1b30-81ae-b26c-000c9ce1b513",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Monthly Reports",
+          "type": "table",
+          "url": "view://4276b774-1b30-816e-94e6-000cc0c717ca",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Pending Reports",
+          "type": "table",
+          "url": "view://4276b774-1b30-8190-8dab-000c42ab999b",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Reviewed Reports",
+          "type": "table",
+          "url": "view://4276b774-1b30-817b-8408-000c78da0a80",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Egyptian Universities and Nigerian Student Representation": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b308161aad0f70f063c2351?pvs=204",
+      "collection_url": "collection://4276b774-1b30-817f-aee3-000b8b24df30",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Available Opportunities": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Date Last Verified": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Estimated Nigerian Student Population": {
+          "notion_type": "number",
+          "target_supabase_type": "numeric"
+        },
+        "Institutional Relationship Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Not Initiated",
+            "Initial Outreach",
+            "Active Contact",
+            "Established Partnership",
+            "Requires Follow-up"
+          ]
+        },
+        "International Students Office": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Known Student Challenges": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Nigerian Student Representative": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Official Contact": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Population Verification Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Unverified",
+            "Partially Verified",
+            "Verified",
+            "Needs Update"
+          ]
+        },
+        "Related Contacts": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-819a-b3d3-000b4d64d9cd"
+        },
+        "Relevant Faculty / Departments": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Supporting Sources": {
+          "notion_type": "url",
+          "target_supabase_type": "text"
+        },
+        "University Location": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Cairo",
+            "Giza",
+            "Alexandria",
+            "Mansoura",
+            "Tanta",
+            "Zagazig",
+            "Assiut",
+            "Beni Suef",
+            "Ismailia",
+            "Other"
+          ]
+        },
+        "University Name": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "University Type": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Public",
+            "Private",
+            "National (Ahliya)",
+            "Al-Azhar",
+            "International Branch",
+            "Technological"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8186-87a7-000c9e9c1593",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Universities",
+          "type": "table",
+          "url": "view://4276b774-1b30-81b4-bd40-000cf5b03162",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Universities by Location",
+          "type": "table",
+          "url": "view://4276b774-1b30-8103-92d0-000c84c575ec",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Universities by Student Population",
+          "type": "table",
+          "url": "view://4276b774-1b30-8159-8bb3-000c4b08e55e",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Verified Population Data",
+          "type": "table",
+          "url": "view://4276b774-1b30-8199-8fb1-000c93712178",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Unverified Information",
+          "type": "table",
+          "url": "view://4276b774-1b30-81ac-b21a-000c541d886f",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Universities Needing Follow-up",
+          "type": "table",
+          "url": "view://4276b774-1b30-8139-bc9e-000cc77c8387",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Universities with Representatives",
+          "type": "table",
+          "url": "view://4276b774-1b30-81aa-9d31-000c9386581a",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Institutional Relations and Contacts": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081ba8dccfa95eca0f229?pvs=204",
+      "collection_url": "collection://4276b774-1b30-819a-b3d3-000b4d64d9cd",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Contact Person": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Last Contact Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Location": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Next Follow-up Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Official Email": {
+          "notion_type": "email",
+          "target_supabase_type": "text"
+        },
+        "Official Position": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Official Telephone": {
+          "notion_type": "phone_number",
+          "target_supabase_type": "text"
+        },
+        "Organisation Name": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Organisation Type": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Nigerian Diplomatic Representation",
+            "Egyptian Universities",
+            "African Student Associations",
+            "Educational Organisations",
+            "Government Institutions",
+            "NGOs",
+            "Businesses",
+            "Other Relevant Organisations"
+          ]
+        },
+        "Related Correspondence": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Related Meeting": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Related Universities": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-817f-aee3-000b8b24df30"
+        },
+        "Relationship Owner": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Relationship Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Prospective",
+            "Active",
+            "Follow-up Required",
+            "Dormant"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-81d1-8223-000c7ab5ba24",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Contacts",
+          "type": "table",
+          "url": "view://4276b774-1b30-8130-987a-000c8ff750ee",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "By Organisation Type",
+          "type": "table",
+          "url": "view://4276b774-1b30-811b-9d67-000c709db6c7",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Upcoming Follow-ups",
+          "type": "table",
+          "url": "view://4276b774-1b30-8163-9dc7-000c6bf0a726",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "By Relationship Status",
+          "type": "table",
+          "url": "view://4276b774-1b30-81a8-9665-000c7e293759",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        }
+      ]
+    },
+    "Projects, Programmes and Events": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081aebc77ddbe4c0eb33b?pvs=204",
+      "collection_url": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Actual Expenditure": {
+          "notion_type": "number",
+          "target_supabase_type": "numeric"
+        },
+        "Budget Estimate": {
+          "notion_type": "number",
+          "target_supabase_type": "numeric"
+        },
+        "Description": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Lessons Learned": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Outcomes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Priority": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        "Project / Event Name": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Project Category": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Education",
+            "Welfare",
+            "Social",
+            "Cultural",
+            "Sports",
+            "Institutional Engagement",
+            "Administration",
+            "Media",
+            "Other"
+          ]
+        },
+        "Project Lead": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Related Documents": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        },
+        "Related Meetings": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Related Tasks": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Start Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Status": {
+          "notion_type": "status",
+          "target_supabase_type": "text (status option)"
+        },
+        "Supporting Executives": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Target Completion Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8135-8960-000c08533196",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Projects",
+          "type": "table",
+          "url": "view://4276b774-1b30-81cc-bdd5-000cb09c8e62",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Active Projects",
+          "type": "table",
+          "url": "view://4276b774-1b30-8167-8a02-000c4ae9105b",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Upcoming Events",
+          "type": "table",
+          "url": "view://4276b774-1b30-81a5-85db-000ca3c81d57",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Completed Projects",
+          "type": "table",
+          "url": "view://4276b774-1b30-81eb-b34b-000cf7fcff29",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Projects by Category",
+          "type": "table",
+          "url": "view://4276b774-1b30-819c-9b41-000c0f79307a",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Project Timeline",
+          "type": "timeline",
+          "url": "view://4276b774-1b30-81ed-9163-000c550d29da",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Finance and Budget Records": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b30818fad7fe75e8fc8f3d6?pvs=204",
+      "collection_url": "collection://4276b774-1b30-8129-9830-000b7e80d67d",
+      "parent": [
+        "https://app.notion.com/p/4276b7741b30819ea424cd2647db8b96",
+        "Finance and Budget"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Amount": {
+          "notion_type": "number",
+          "target_supabase_type": "numeric"
+        },
+        "Authorised By": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Category": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Administration",
+            "Education",
+            "Welfare",
+            "Events & Social",
+            "Media & PR",
+            "Institutional Relations",
+            "Transport & Logistics",
+            "Contingency"
+          ]
+        },
+        "Currency": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "EGP",
+            "USD",
+            "NGN",
+            "EUR"
+          ]
+        },
+        "Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Financial Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Income / Expenditure": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Income",
+            "Expenditure"
+          ]
+        },
+        "Month": {
+          "notion_type": "formula",
+          "target_supabase_type": "generated / computed column"
+        },
+        "Payment Method": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Bank Transfer",
+            "Cash",
+            "Mobile Wallet",
+            "Cheque",
+            "Other"
+          ]
+        },
+        "Recorded By": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Related Project": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Supporting Receipt": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        },
+        "Transaction Description": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Transaction Type": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Grant / Subvention",
+            "Membership Dues",
+            "Sponsorship / Donation",
+            "Event Revenue",
+            "Operational Expense",
+            "Programme Expense",
+            "Welfare Disbursement",
+            "Reimbursement",
+            "Other"
+          ]
+        },
+        "Verification Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Awaiting Verification",
+            "Verified",
+            "Flagged"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-81f3-b25f-000cedbe9249",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Transactions",
+          "type": "table",
+          "url": "view://4276b774-1b30-811a-8dde-000cae27c9a0",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Income",
+          "type": "table",
+          "url": "view://4276b774-1b30-813d-9b7f-000c43cd1284",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Expenditure",
+          "type": "table",
+          "url": "view://4276b774-1b30-81ec-8f0a-000cb9a95463",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Transactions by Month",
+          "type": "table",
+          "url": "view://4276b774-1b30-81e9-865f-000c2e94944b",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Transactions by Project",
+          "type": "table",
+          "url": "view://4276b774-1b30-81f5-a949-000cdca0b8e3",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Awaiting Verification",
+          "type": "table",
+          "url": "view://4276b774-1b30-8190-92ae-000c059517c1",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Student Enquiries and Support Cases": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081d59275f7f22cbff617?pvs=204",
+      "collection_url": "collection://4276b774-1b30-81dc-a2d5-000b417679b5",
+      "parent": [
+        "https://app.notion.com/p/4276b7741b308153b72ad523f6c82ee6",
+        "Student Enquiries and Support"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Assigned Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Case ID": {
+          "notion_type": "auto_increment_id",
+          "target_supabase_type": "serial / sequence (CASE-#)"
+        },
+        "Case Reference": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Confidentiality Level": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Standard Internal",
+            "Restricted — Welfare/Exec",
+            "Strictly Confidential — President/GenSec"
+          ]
+        },
+        "Date Received": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Date Resolved": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Description": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Enquiry Category": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Academic / University",
+            "Documentation / Guidance",
+            "Welfare Support",
+            "Accommodation",
+            "Financial Guidance",
+            "Diplomatic / Consular Referral",
+            "General Enquiry",
+            "Complaint"
+          ]
+        },
+        "Next Follow-up Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Priority": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Urgent",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        "Related Organisation": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-819a-b3d3-000b4d64d9cd"
+        },
+        "Resolution Summary": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Status": {
+          "notion_type": "status",
+          "target_supabase_type": "text (status option)"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8178-aeb6-000c3f4a023e",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "New Enquiries",
+          "type": "table",
+          "url": "view://4276b774-1b30-8103-a21d-000c26c1fd33",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Pending Cases",
+          "type": "table",
+          "url": "view://4276b774-1b30-8109-827f-000c5fd54bdf",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Cases Awaiting Response",
+          "type": "table",
+          "url": "view://4276b774-1b30-816d-8779-000cd9e1f6c1",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Cases by Category",
+          "type": "table",
+          "url": "view://4276b774-1b30-813d-b952-000c2e90d700",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": true
+        },
+        {
+          "name": "Resolved Cases",
+          "type": "table",
+          "url": "view://4276b774-1b30-819e-a6c3-000cdb4f3f96",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Media, Announcements and Communications": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b308106a9b6fa439b9aa17b?pvs=204",
+      "collection_url": "collection://4276b774-1b30-81dc-8073-000b15d02d38",
+      "parent": [
+        "https://app.notion.com/p/42a6b7741b308159a83ec46b9c4b9525",
+        "System Areas & Core Databases"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Approval Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Draft",
+            "Awaiting Approval",
+            "Approved",
+            "Revision Requested"
+          ]
+        },
+        "Content": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Content Category": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Official Announcements",
+            "Executive Updates",
+            "Education and Scholarships",
+            "Student Information",
+            "Welfare Information",
+            "Events",
+            "Press Releases",
+            "Institutional Statements",
+            "Community Updates"
+          ]
+        },
+        "Content Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Draft Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Media Attachments": {
+          "notion_type": "file",
+          "target_supabase_type": "jsonb (storage_object_refs)"
+        },
+        "Platform": {
+          "notion_type": "multi_select",
+          "target_supabase_type": "jsonb (string[])",
+          "options": [
+            "WhatsApp Channels",
+            "Telegram",
+            "Instagram",
+            "X (Twitter)",
+            "Facebook",
+            "LinkedIn",
+            "Email Newsletter",
+            "Website"
+          ]
+        },
+        "Publication Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Published URL": {
+          "notion_type": "url",
+          "target_supabase_type": "text"
+        },
+        "Related Event": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Responsible Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Status": {
+          "notion_type": "status",
+          "target_supabase_type": "text (status option)"
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8110-9869-000cf0c01841",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Content Calendar",
+          "type": "calendar",
+          "url": "view://4276b774-1b30-81ac-9ecd-000ca5a2aa4e",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        },
+        {
+          "name": "Drafts",
+          "type": "table",
+          "url": "view://4276b774-1b30-814c-884d-000cde388021",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Awaiting Approval",
+          "type": "table",
+          "url": "view://4276b774-1b30-8105-b236-000cb2229add",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Approved Content",
+          "type": "table",
+          "url": "view://4276b774-1b30-817e-80b1-000c7932ea72",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Published Content",
+          "type": "table",
+          "url": "view://4276b774-1b30-81b3-bb7a-000c607fd38d",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "NSUE — Administrative Quick Capture": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081a1a335d2da6f1912eb?pvs=204",
+      "collection_url": "collection://4276b774-1b30-814a-a892-000bc3cd510f",
+      "parent": [
+        "https://app.notion.com/p/4276b7741b3081859a78e7ed56b61aed",
+        "Office of the General Secretary"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Capture Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Capture Title": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Extracted Decisions": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81b3-9db4-000b4832d694"
+        },
+        "Extracted Meeting": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8147-ac2b-000b9db9a45f"
+        },
+        "Extracted Tasks": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Information Category": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Meeting Notes",
+            "Task Assignment",
+            "Administrative Update",
+            "Decision Proposal",
+            "Approved Decision",
+            "Institutional Contact",
+            "Student Enquiry",
+            "Project Update",
+            "Executive Report",
+            "General Information"
+          ]
+        },
+        "Notes": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Processing Status": {
+          "notion_type": "status",
+          "target_supabase_type": "text (status option)"
+        },
+        "Raw Information": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Related Executive": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Related Project": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-81d4-a14c-000b5b091cf7"
+        },
+        "Submitted By": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Verification Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Unverified",
+            "Pending Confirmation",
+            "Verified",
+            "Disputed"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-81a6-a018-000cca31e3c5",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "All Captures",
+          "type": "table",
+          "url": "view://4276b774-1b30-81fc-bf24-000cbade9261",
+          "has_filter": false,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "New & Needs Clarification",
+          "type": "table",
+          "url": "view://4276b774-1b30-81a6-999e-000c94b96f29",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Ready for Review",
+          "type": "table",
+          "url": "view://4276b774-1b30-81df-ab96-000cc7731818",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        },
+        {
+          "name": "Processed Archive",
+          "type": "table",
+          "url": "view://4276b774-1b30-8152-900b-000c274feffe",
+          "has_filter": true,
+          "has_sort": true,
+          "has_group_by": false
+        }
+      ]
+    },
+    "Handover Register": {
+      "notion_db_url": "https://app.notion.com/p/4276b7741b3081b595ced7db99154d96?pvs=204",
+      "collection_url": "collection://4276b774-1b30-8135-8aef-000b166b05e3",
+      "parent": [
+        "https://app.notion.com/p/4276b7741b30818495e2dd6004a07050",
+        "NSUE Institutional Memory and Continuity"
+      ],
+      "row_count": 0,
+      "properties": {
+        "Handover Record": {
+          "notion_type": "title",
+          "target_supabase_type": "text"
+        },
+        "Office": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8108-9f7f-000bd23bcd5c"
+        },
+        "Outgoing Executive": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Incoming Executive": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Handover Date": {
+          "notion_type": "date",
+          "target_supabase_type": "timestamptz / daterange"
+        },
+        "Documents Transferred": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Equipment and Assets": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Account and Access Transfer Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Not Started",
+            "In Progress",
+            "Completed",
+            "Blocked"
+          ]
+        },
+        "Pending Assignments": {
+          "notion_type": "relation",
+          "target_supabase_type": "uuid[] via database_relations",
+          "target_collection": "collection://4276b774-1b30-8137-8ca3-000bba2b01c0"
+        },
+        "Outstanding Issues": {
+          "notion_type": "text",
+          "target_supabase_type": "text"
+        },
+        "Confirmation Status": {
+          "notion_type": "select",
+          "target_supabase_type": "text (enum/option)",
+          "options": [
+            "Pending",
+            "Outgoing Confirmed",
+            "Incoming Confirmed",
+            "Fully Confirmed"
+          ]
+        }
+      },
+      "views": [
+        {
+          "name": "Default view",
+          "type": "table",
+          "url": "view://4276b774-1b30-8162-8f30-000c5d42cab6",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        },
+        {
+          "name": "All Handovers",
+          "type": "table",
+          "url": "view://4276b774-1b30-8124-a23a-000c88c6bad7",
+          "has_filter": false,
+          "has_sort": false,
+          "has_group_by": false
+        },
+        {
+          "name": "Pending Confirmation",
+          "type": "table",
+          "url": "view://4276b774-1b30-81b3-8e10-000c169b7ab6",
+          "has_filter": true,
+          "has_sort": false,
+          "has_group_by": false
+        }
+      ]
+    }
+  }
+}

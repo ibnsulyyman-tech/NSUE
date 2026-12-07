@@ -1,0 +1,317 @@
+[
+  {
+    "idx": 0,
+    "aria": "Learn more",
+    "w": 13,
+    "h": 13,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 1,
+    "aria": "Close banner",
+    "w": 20,
+    "h": 20,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 2,
+    "aria": "Notion homepage",
+    "w": 38,
+    "h": 39,
+    "viewBox": "0 0 269 278"
+  },
+  {
+    "idx": 3,
+    "aria": "Open navigation",
+    "w": 0,
+    "h": 0,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 4,
+    "aria": "Resources",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 5,
+    "aria": "",
+    "w": 0,
+    "h": 0,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 6,
+    "aria": "See what\u2019s new",
+    "w": 0,
+    "h": 0,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 7,
+    "aria": "",
+    "w": 0,
+    "h": 0,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 8,
+    "aria": "Notion app",
+    "w": 0,
+    "h": 0,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 9,
+    "aria": "Log in",
+    "w": 24,
+    "h": 24,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 10,
+    "aria": "Close sidebar",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 11,
+    "aria": "Inbox",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 12,
+    "aria": "New page",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 13,
+    "aria": "Back",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 14,
+    "aria": "Forward",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 15,
+    "aria": "Scaling your ambitions",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 16,
+    "aria": "Close Scaling your ambitions",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 17,
+    "aria": "New tab",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 18,
+    "aria": "",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 19,
+    "aria": "",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 20,
+    "aria": "",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 21,
+    "aria": "",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 22,
+    "aria": "",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 23,
+    "aria": "901 Studios",
+    "w": 13,
+    "h": 13,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 24,
+    "aria": "Help and updates",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 25,
+    "aria": "Library and trash",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 26,
+    "aria": "",
+    "w": 16,
+    "h": 16,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 27,
+    "aria": "Share",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 28,
+    "aria": "Copy link",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 29,
+    "aria": "Comments",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 30,
+    "aria": "Add to favorites",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 31,
+    "aria": "More actions",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 32,
+    "aria": "",
+    "w": 70,
+    "h": 70,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 33,
+    "aria": "Pause animation",
+    "w": 16,
+    "h": 16,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 34,
+    "aria": "",
+    "w": 32,
+    "h": 32,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 35,
+    "aria": "GTM",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 36,
+    "aria": "EPD",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 37,
+    "aria": "CX",
+    "w": 18,
+    "h": 18,
+    "viewBox": "0 0 20 20"
+  },
+  {
+    "idx": 38,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 39,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 40,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 41,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 42,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 43,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "idx": 44,
+    "aria": "",
+    "w": 14,
+    "h": 14,
+    "viewBox": "0 0 16 16"
+  }
+]

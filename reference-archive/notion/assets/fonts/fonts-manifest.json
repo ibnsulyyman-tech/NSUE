@@ -1,0 +1,230 @@
+﻿[
+    {
+        "family":  "Mcp-Caveat",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"/_assets/caveat-bold-1a510370806f1d8b81db493b289a15b9.woff2\") format(\"woff2\")"
+    },
+    {
+        "family":  "Lyon-Text",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/_assets/lyon-text-regular-3be84b20b1d9ff1e3456b0a220ae449b.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "Lyon-Text",
+        "weight":  "400",
+        "style":  "italic",
+        "src":  "url(\"/_assets/lyon-text-regular-italic-437d32a42fc5b8268bb4a1e0cc8b363f.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "Lyon-Text",
+        "weight":  "600",
+        "style":  "normal",
+        "src":  "url(\"/_assets/lyon-text-semibold-acb7f110189034ff6a1afa4b730be0ed.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "Lyon-Text",
+        "weight":  "600",
+        "style":  "italic",
+        "src":  "url(\"/_assets/lyon-text-semibold-italic-1f81a2f93060f05edd7f078ac91f25e6.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "\"Noto Serif SC\"",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/no-manifest/fonts/noto-serif-cjk/sc/noto-serif-sc-regular.woff2\") format(\"woff2\")"
+    },
+    {
+        "family":  "\"Noto Serif TC\"",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/no-manifest/fonts/noto-serif-cjk/tc/noto-serif-tc-regular.woff2\") format(\"woff2\")"
+    },
+    {
+        "family":  "\"Noto Sans Arabic\"",
+        "weight":  "100 900",
+        "style":  "normal",
+        "src":  "url(\"/_assets/noto-sans-arabic-593878768b809251b8aea93f1831e86c.woff2\") format(\"woff2\")"
+    },
+    {
+        "family":  "\"Noto Sans Hebrew\"",
+        "weight":  "100 900",
+        "style":  "normal",
+        "src":  "url(\"/_assets/noto-sans-hebrew-d6b47ab839699c763b27a6a9bc6bc193.woff2\") format(\"woff2\")"
+    },
+    {
+        "family":  "iawriter-mono",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/_assets/iawriter-mono-regular-4b73d071988a4f1cd2283524716ad970.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "iawriter-mono",
+        "weight":  "400",
+        "style":  "italic",
+        "src":  "url(\"/_assets/iawriter-mono-italic-d5d3224c1377168e261efc6aa0ce89c6.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "iawriter-mono",
+        "weight":  "600",
+        "style":  "normal",
+        "src":  "url(\"/_assets/iawriter-mono-bold-eb96a5e539892d26cf8b0cb2367e3580.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "iawriter-mono",
+        "weight":  "600",
+        "style":  "italic",
+        "src":  "url(\"/_assets/iawriter-mono-bold-italic-743b231fa82483406c79a00fa1f12fe8.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "inter",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/_assets/inter-ui-regular-3ae6a7d3890c33d857fc00bd2e4c4820.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "inter",
+        "weight":  "500",
+        "style":  "normal",
+        "src":  "url(\"/_assets/inter-ui-medium-95b8a98959d1af9ab432d7ffe295ef94.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "inter",
+        "weight":  "600",
+        "style":  "normal",
+        "src":  "url(\"/_assets/inter-ui-semibold-19b57197b819695d334b9961ee41910e.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "inter",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"/_assets/inter-ui-bold-001893789f7f342b520f29ac8af7d6ca.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "permanent-marker",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"/_assets/permanent-marker-a6d62939e7c920a184ddddcf4149e62c.woff\") format(\"woff\")"
+    },
+    {
+        "family":  "KaTeX_AMS",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_AMS-Regular.66c67820.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_AMS-Regular.10824af7.woff\") format(\"woff\"), url(\"fonts/KaTeX_AMS-Regular.56573229.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Caligraphic",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Caligraphic-Bold.a9e9b095.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Caligraphic-Bold.de2ba279.woff\") format(\"woff\"), url(\"fonts/KaTeX_Caligraphic-Bold.497bf407.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Caligraphic",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Caligraphic-Regular.08d95d99.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Caligraphic-Regular.a25140fb.woff\") format(\"woff\"), url(\"fonts/KaTeX_Caligraphic-Regular.e6fb499f.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Fraktur",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Fraktur-Bold.796f3797.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Fraktur-Bold.40934fc0.woff\") format(\"woff\"), url(\"fonts/KaTeX_Fraktur-Bold.b9d7c449.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Fraktur",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Fraktur-Regular.f9e6a99f.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Fraktur-Regular.e435cda5.woff\") format(\"woff\"), url(\"fonts/KaTeX_Fraktur-Regular.97a699d8.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Main",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Main-Bold.a9382e25.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Main-Bold.4cdba646.woff\") format(\"woff\"), url(\"fonts/KaTeX_Main-Bold.8e431f7e.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Main",
+        "weight":  "700",
+        "style":  "italic",
+        "src":  "url(\"fonts/KaTeX_Main-BoldItalic.d8737343.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Main-BoldItalic.5f875f98.woff\") format(\"woff\"), url(\"fonts/KaTeX_Main-BoldItalic.52fb39b0.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Main",
+        "weight":  "400",
+        "style":  "italic",
+        "src":  "url(\"fonts/KaTeX_Main-Italic.65297062.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Main-Italic.8ffd28f6.woff\") format(\"woff\"), url(\"fonts/KaTeX_Main-Italic.39349e0a.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Main",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Main-Regular.f8a7f19f.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Main-Regular.f1cdb692.woff\") format(\"woff\"), url(\"fonts/KaTeX_Main-Regular.818582da.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Math",
+        "weight":  "700",
+        "style":  "italic",
+        "src":  "url(\"fonts/KaTeX_Math-BoldItalic.1320454d.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Math-BoldItalic.48155e43.woff\") format(\"woff\"), url(\"fonts/KaTeX_Math-BoldItalic.6589c4f1.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Math",
+        "weight":  "400",
+        "style":  "italic",
+        "src":  "url(\"fonts/KaTeX_Math-Italic.d8b7a801.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Math-Italic.ed7aea12.woff\") format(\"woff\"), url(\"fonts/KaTeX_Math-Italic.fe5ed587.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_SansSerif",
+        "weight":  "700",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_SansSerif-Bold.ad546b47.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_SansSerif-Bold.0e897d27.woff\") format(\"woff\"), url(\"fonts/KaTeX_SansSerif-Bold.f2ac7312.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_SansSerif",
+        "weight":  "400",
+        "style":  "italic",
+        "src":  "url(\"fonts/KaTeX_SansSerif-Italic.e934cbc8.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_SansSerif-Italic.ef725de5.woff\") format(\"woff\"), url(\"fonts/KaTeX_SansSerif-Italic.f60b4a34.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_SansSerif",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_SansSerif-Regular.1ac3ed6e.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_SansSerif-Regular.5f8637ee.woff\") format(\"woff\"), url(\"fonts/KaTeX_SansSerif-Regular.3243452e.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Script",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Script-Regular.1b3161eb.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Script-Regular.a82fa2a7.woff\") format(\"woff\"), url(\"fonts/KaTeX_Script-Regular.a189c37d.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Size1",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Size1-Regular.82ef26dc.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Size1-Regular.4788ba5b.woff\") format(\"woff\"), url(\"fonts/KaTeX_Size1-Regular.0d8d9204.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Size2",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Size2-Regular.95a1da91.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Size2-Regular.b0628bfd.woff\") format(\"woff\"), url(\"fonts/KaTeX_Size2-Regular.1fdda0e5.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Size3",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Size3-Regular.9108a400.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Size3-Regular.4de844d4.woff\") format(\"woff\"), url(\"fonts/KaTeX_Size3-Regular.963af864.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Size4",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Size4-Regular.61522cd3.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Size4-Regular.3045a61f.woff\") format(\"woff\"), url(\"fonts/KaTeX_Size4-Regular.27a23ee6.ttf\") format(\"truetype\")"
+    },
+    {
+        "family":  "KaTeX_Typewriter",
+        "weight":  "400",
+        "style":  "normal",
+        "src":  "url(\"fonts/KaTeX_Typewriter-Regular.b8b8393d.woff2\") format(\"woff2\"), url(\"fonts/KaTeX_Typewriter-Regular.0e046058.woff\") format(\"woff\"), url(\"fonts/KaTeX_Typewriter-Regular.6bf42875.ttf\") format(\"truetype\")"
+    }
+]

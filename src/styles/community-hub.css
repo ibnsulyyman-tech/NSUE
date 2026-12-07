@@ -1,0 +1,143 @@
+/* ============================================================================
+   NSUE Community Hub Section (Section 3)
+   - >= 840px: Proportional side-by-side 1212px stage (scales cleanly down to 840px)
+   - < 840px: Stacked layout with 3-card rotating deck, fanning connectors,
+              logo tilt, and 2-column faded NSUE Hub
+   ============================================================================ */
+
+@keyframes nsueDotTravel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.nsue-hub-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  offset-rotate: 0deg;
+  animation: nsueDotTravel 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: offset-distance, opacity;
+}
+
+@keyframes nsueLogoTilt {
+  0%, 72%, 100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(-6deg);
+  }
+  86% {
+    transform: rotate(4.5deg);
+  }
+  93% {
+    transform: rotate(-2deg);
+  }
+}
+
+.nsue-logo-tilt {
+  animation: nsueLogoTilt 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+/* Proportional scaling stage for medium & desktop (>= 840px) */
+.nsue-hub-desktop-wrap {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.nsue-hub-desktop-stage {
+  --hub-scale: min(1, calc(100cqw / 1212px));
+  width: 1212px;
+  transform: scale(var(--hub-scale));
+  transform-origin: top left;
+  margin-bottom: calc((var(--hub-scale) - 1) * 420px);
+}
+
+/* Stacked card deck (< 840px) */
+.nsue-deck-grid {
+  display: grid;
+  justify-items: center;
+  padding-top: 44px;
+  width: min(100%, 344px);
+  margin-inline: auto;
+}
+
+.nsue-deck-card {
+  grid-area: 1 / 1;
+  width: 100%;
+  transform-origin: center top;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+
+.nsue-deck-front {
+  z-index: 3;
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.nsue-deck-middle {
+  z-index: 2;
+  transform: translateY(-20px) scale(0.91);
+  opacity: 1;
+}
+
+.nsue-deck-back {
+  z-index: 1;
+  transform: translateY(-40px) scale(0.82);
+  opacity: 1;
+}
+
+.nsue-deck-leaving {
+  z-index: 4;
+  transform: translateY(10px) scale(1.02);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nsue-deck-hidden {
+  z-index: 0;
+  transform: translateY(-44px) scale(0.76);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nsue-hub-mobile-fade {
+  mask-image: linear-gradient(to bottom, #000000 56%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000000 56%, transparent 100%);
+}
+
+.nsue-hub-paused *,
+.nsue-hub-paused *::before,
+.nsue-hub-paused *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nsue-hub-dot {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .nsue-logo-tilt {
+    animation: none !important;
+  }
+  .nsue-deck-card {
+    transition: none !important;
+  }
+}

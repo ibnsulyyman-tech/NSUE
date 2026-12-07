@@ -1,0 +1,81 @@
+/* ============================================================================
+   DESIGN SYSTEM 5: Authenticated Workspace Dark (.notion-dark-theme)
+   Scoped strictly to [data-design-system="workspace-dark"]
+   Sources: reference-archive/notion/screenshots/settings/dark-mode-to-do-list.png
+            reference-archive/notion/assets/other-public-assets/dark-theme-css-vars.json
+   ============================================================================ */
+
+[data-design-system="workspace-dark"] {
+  --ds-font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --ds-font-body: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --ds-font-serif: Georgia, "Times New Roman", serif;
+  --ds-font-mono: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace;
+
+  /* Measured Dark Mode Canvas & Surface Values */
+  --c-bacPri: #191919; /* rgb(25, 25, 25) */
+  --c-bacSec: #202020; /* Sidebar elevated surface */
+  --c-bacTer: #2c2c2c;
+  --c-bacInt: #2f2f2f;
+  --c-popBac: #252525;
+  --c-codStiBloBac: #202020;
+
+  --c-texPri: #f0efed; /* rgb(240, 239, 237) */
+  --c-texSec: #ada9a3;
+  --c-texTer: #787774;
+  --c-texDis: #5a5a58;
+
+  --c-borPri: rgba(255, 255, 255, 0.094);
+  --c-borSec: rgba(255, 255, 255, 0.06);
+  --c-borStr: rgba(255, 255, 255, 0.16);
+
+  --c-bluBacAccPri: #008751;
+  --c-palUiBlu600: #008751;
+  --c-bluButHovBac: #006b3f;
+  --c-bluButPreBac: #005a34;
+  --c-bluTexInvPri: #ffffff;
+  --c-redTexSec: #eb5757;
+
+  --ca-butHovBac: rgba(255, 255, 255, 0.055);
+  --ca-butPreBac: rgba(255, 255, 255, 0.11);
+  --ca-sidIteSelBac: rgba(0, 135, 81, 0.16);
+  --ca-popOveBac: rgba(0, 0, 0, 0.72);
+
+  --c-shaOutSm: 0px 2px 4px 0px rgba(0, 0, 0, 0.35), 0px 0px 0px 1px rgba(255, 255, 255, 0.08);
+  --c-shaMDPriOut: 0px 14px 28px -6px rgba(0, 0, 0, 0.55), 0px 2px 4px -1px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --c-shaOutLg: 0px 20px 28px 0px rgba(0, 0, 0, 0.6), 0px 0px 0px 1px rgba(255, 255, 255, 0.1);
+  --c-focSha: rgba(0, 135, 81, 0.75) 0px 0px 0px 1px inset, rgba(0, 135, 81, 0.4) 0px 0px 0px 2px;
+
+  --ds-bg-canvas: var(--c-bacPri);
+  --ds-bg-surface: var(--c-popBac);
+  --ds-bg-sidebar: var(--c-bacSec);
+  --ds-bg-secondary: var(--c-bacTer);
+  --ds-bg-hover: var(--ca-butHovBac);
+  --ds-bg-active: var(--ca-sidIteSelBac);
+  --ds-bg-banner: #0d2b1d;
+
+  --ds-text-primary: var(--c-texPri);
+  --ds-text-subhead: #cfceca;
+  --ds-text-muted: var(--c-texSec);
+  --ds-text-tertiary: var(--c-texTer);
+
+  --ds-btn-primary-bg: var(--c-bluBacAccPri);
+  --ds-btn-primary-bg-hover: var(--c-bluButHovBac);
+  --ds-btn-primary-fg: var(--c-bluTexInvPri);
+  --ds-btn-secondary-bg: transparent;
+  --ds-btn-secondary-bg-hover: var(--ca-butHovBac);
+  --ds-btn-secondary-fg: var(--c-texPri);
+  --ds-btn-radius: 6px;
+  --ds-btn-height: 28px;
+  --ds-btn-padding: 0 8px;
+
+  --ds-border-hairline: var(--c-borPri);
+  --ds-border-popover: var(--c-borStr);
+  --ds-shadow-popover: var(--c-shaMDPriOut);
+  --ds-focus-ring: var(--c-focSha);
+  --ds-radius-card: 10px;
+  --ds-radius-popover: 10px;
+
+  --ws-sidebar-width: 270px;
+  --ws-topbar-height: 44px;
+  --ws-page-width: 720px;
+}

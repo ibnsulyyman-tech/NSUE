@@ -1,0 +1,426 @@
+{
+  "loadedFonts": [
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Noto Sans Arabic",
+      "weight": "100 900",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Noto Sans Hebrew",
+      "weight": "100 900",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Lyon Text",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Lyon Text",
+      "weight": "400",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Lyon Text",
+      "weight": "600",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Lyon Text",
+      "weight": "600",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "iA Writer Mono",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "iA Writer Mono",
+      "weight": "400",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "iA Writer Mono",
+      "weight": "600",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "iA Writer Mono",
+      "weight": "600",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Die Grotesk",
+      "weight": "100 900",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "Die Grotesk",
+      "weight": "100 900",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Termoli",
+      "weight": "1 1000",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "Termoli",
+      "weight": "1 1000",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionHand",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Permanent Marker",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "italic",
+      "status": "unloaded"
+    }
+  ],
+  "fontFaces": [
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/NotionInter-Regular.woff2\") format(\"woff2\"), url(\"/front-static/fonts/NotionInter-Regular.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/NotionInter-Medium.woff2\") format(\"woff2\"), url(\"/front-static/fonts/NotionInter-Medium.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/NotionInter-SemiBold.woff2\") format(\"woff2\"), url(\"/front-static/fonts/NotionInter-SemiBold.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/NotionInter-Bold.woff2\") format(\"woff2\"), url(\"/front-static/fonts/NotionInter-Bold.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Noto Sans Arabic\"",
+      "weight": "100 900",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/noto-sans-arabic.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "\"Noto Sans Hebrew\"",
+      "weight": "100 900",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/noto-sans-hebrew.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-Italic.2vb9zej_iju_y.woff2\") format(\"woff2\"), url(\"../media/NotionInter-Italic.12i6afi9b9hxe.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-MediumItalic.2g12c_dh0rad3.woff2\") format(\"woff2\"), url(\"../media/NotionInter-MediumItalic.2rynykzgn0xv8.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-SemiBoldItalic.275kiy_6teqt3.woff2\") format(\"woff2\"), url(\"../media/NotionInter-SemiBoldItalic.3i3ekylt2dzo6.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "700",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-BoldItalic.3u147tw2czjpe.woff2\") format(\"woff2\"), url(\"../media/NotionInter-BoldItalic.08sixp5xcn5t3.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Lyon Text\"",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"../media/LyonText-Regular-Web.0v5-4d-mnyixl.woff2\") format(\"woff2\"), url(\"../media/LyonText-Regular-Web.2dx4z50io35b4.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Lyon Text\"",
+      "weight": "400",
+      "style": "italic",
+      "src": "url(\"../media/LyonText-RegularItalic-Web.0zuwj30rz6x75.woff2\") format(\"woff2\"), url(\"../media/LyonText-RegularItalic-Web.069xfdvnl9fwx.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Lyon Text\"",
+      "weight": "600",
+      "style": "normal",
+      "src": "url(\"../media/LyonText-Bold-Web.0in0_uzbwp45c.woff2\") format(\"woff2\"), url(\"../media/LyonText-Bold-Web.0589cogw3w3h9.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Lyon Text\"",
+      "weight": "600",
+      "style": "italic",
+      "src": "url(\"../media/LyonText-BoldItalic-Web.43p__d3n3-6dl.woff2\") format(\"woff2\"), url(\"../media/LyonText-BoldItalic-Web.0yvr9s4k321gr.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"iA Writer Mono\"",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"../media/iAWriterMonoS-Regular.1tzvrla_jnz37.woff2\") format(\"woff2\"), url(\"../media/iAWriterMonoS-Regular.3pk-7eqgpt-0i.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"iA Writer Mono\"",
+      "weight": "400",
+      "style": "italic",
+      "src": "url(\"../media/iAWriterMonoS-Italic.2wurv2__1kp41.woff2\") format(\"woff2\"), url(\"../media/iAWriterMonoS-Italic.18fdk9e4iiz4n.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"iA Writer Mono\"",
+      "weight": "600",
+      "style": "normal",
+      "src": "url(\"../media/iAWriterMonoS-Bold.24l13l5t-k6l6.woff2\") format(\"woff2\"), url(\"../media/iAWriterMonoS-Bold.35dzdl38g3ll2.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"iA Writer Mono\"",
+      "weight": "600",
+      "style": "italic",
+      "src": "url(\"../media/iAWriterMonoS-BoldItalic.0ynr3dgi_pqnx.woff2\") format(\"woff2\"), url(\"../media/iAWriterMonoS-BoldItalic.2ylch47i3qbxh.woff\") format(\"woff\")"
+    },
+    {
+      "family": "\"Die Grotesk\"",
+      "weight": "100 900",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/DieGrotesk-Var.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "\"Die Grotesk\"",
+      "weight": "100 900",
+      "style": "italic",
+      "src": "url(\"../media/DieGrotesk-VarItalic.12ug29p7eu8fo.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "Termoli",
+      "weight": "1 1000",
+      "style": "normal",
+      "src": "url(\"/front-static/fonts/TermoliWeb-VF-Upright.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "Termoli",
+      "weight": "1 1000",
+      "style": "italic",
+      "src": "url(\"/front-static/fonts/TermoliWeb-VF-Italic.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "NotionHand",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"../media/NotionHand.2k87qrprszpsm.woff2\") format(\"woff2\")"
+    },
+    {
+      "family": "\"Permanent Marker\"",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"../media/permanent-marker.2w80xws-no70m.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "normal",
+      "src": "url(\"../media/NotionInter-Regular-i18n.00ioyd906d58c.woff2\") format(\"woff2\"), url(\"../media/NotionInter-Regular-i18n.41t_njf6omqug.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "400",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-Italic-i18n.13ttwp5t-mbd7.woff2\") format(\"woff2\"), url(\"../media/NotionInter-Italic-i18n.0-k84asq6g8u0.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "normal",
+      "src": "url(\"../media/NotionInter-Medium-i18n.2323dzohbvk8n.woff2\") format(\"woff2\"), url(\"../media/NotionInter-Medium-i18n.2tkojwvm96-0f.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "500",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-MediumItalic-i18n.3c5zkal8qq863.woff2\") format(\"woff2\"), url(\"../media/NotionInter-MediumItalic-i18n.3jlqi1wpho-1p.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "normal",
+      "src": "url(\"../media/NotionInter-SemiBold-i18n.0v6npia89qig-.woff2\") format(\"woff2\"), url(\"../media/NotionInter-SemiBold-i18n.1pdr821pyw3m5.woff\") format(\"woff\")"
+    },
+    {
+      "family": "NotionInter",
+      "weight": "600",
+      "style": "italic",
+      "src": "url(\"../media/NotionInter-SemiBoldItalic-i18n.19mbftanf92cw.woff2\") format(\"woff2\"), url(\"../media/NotionInter-SemiBoldItalic-i18n.2c9ecteqq2dz6.woff\") format(\"woff\")"
+    }
+  ]
+}

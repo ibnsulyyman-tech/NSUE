@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="808" height="454" viewBox="0 0 808 454">
+  <rect width="808" height="454" rx="16" fill="#FDF6E3"/>
+  <circle cx="710" cy="90" r="110" fill="#008751" fill-opacity="0.10"/>
+  <circle cx="110" cy="390" r="90" fill="#008751" fill-opacity="0.08"/>
+  <rect x="48" y="48" width="220" height="34" rx="17" fill="#008751" fill-opacity="0.14"/>
+  <text x="66" y="70" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#008751" letter-spacing="0.06em">8 WEEKS · SESSION</text>
+  <text x="48" y="190" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" fill="#2C2C2B">UI/UX &amp; Product Design</text>
+  <text x="48" y="236" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" fill="#2C2C2B">Class</text>
+  <line x1="48" y1="346" x2="760" y2="346" stroke="#2C2C2B" stroke-opacity="0.1"/>
+  <image href="/assets/website/nsue-logo.png" x="48" y="366" width="48" height="48"/>
+  <text x="108" y="390" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#2C2C2B">NSUE</text>
+  <text x="108" y="410" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#6B6862">Nigerian Students' Union in Egypt</text>
+</svg>

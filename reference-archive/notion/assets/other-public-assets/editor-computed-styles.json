@@ -1,0 +1,55 @@
+{
+  "scroller": {
+    "className": "x6ikm8r x1odjw0f notion-scroller vertical",
+    "rect": { "width": 270, "height": 482.36, "left": 0, "top": 126 },
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "lineHeight": "24px",
+    "color": "rgb(95, 94, 89)",
+    "padding": "6px 0px 0px"
+  },
+  "pageContent": {
+    "className": "notion-page-content",
+    "rect": { "width": 720, "height": 494.27, "left": 467, "top": 314 },
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "color": "rgb(44, 44, 43)",
+    "padding": "8px 0px 0px",
+    "maxWidth": "100%"
+  },
+  "titleBlock": {
+    "className": "notion-selectable notion-page-block",
+    "rect": { "width": 720, "height": 48, "left": 467, "top": 258 },
+    "fontSize": "40px",
+    "fontWeight": "700",
+    "lineHeight": "48px",
+    "color": "rgb(44, 44, 43)"
+  },
+  "h1": { "selector": ".notion-header-block", "fontSize": "30px", "fontWeight": "600", "lineHeight": "39px", "color": "rgb(44, 44, 43)" },
+  "h2": { "selector": ".notion-sub_header-block", "fontSize": "24px", "fontWeight": "600", "lineHeight": "31.2px", "color": "rgb(44, 44, 43)" },
+  "h3": { "selector": ".notion-sub_sub_header-block", "fontSize": "20px", "fontWeight": "600", "lineHeight": "26px", "color": "rgb(44, 44, 43)" },
+  "bullet": { "selector": ".notion-bulleted_list-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "color": "rgb(44, 44, 43)" },
+  "numbered": { "selector": ".notion-numbered_list-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "color": "rgb(44, 44, 43)" },
+  "todo": { "selector": ".notion-to_do-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "color": "rgb(44, 44, 43)" },
+  "toggle": { "selector": ".notion-toggle-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "color": "rgb(44, 44, 43)" },
+  "quote": { "selector": ".notion-quote-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "padding": "8px", "color": "rgb(44, 44, 43)" },
+  "callout": { "selector": ".notion-callout-block", "fontSize": "16px", "fontWeight": "400", "lineHeight": "24px", "padding": "8px", "color": "rgb(44, 44, 43)" },
+  "codeBlock": {
+    "selector": ".notion-code-block",
+    "fontFamily": "SFMono-Regular, Menlo, Consolas, \"PT Mono\", \"Liberation Mono\", Courier, monospace",
+    "fontSize": "13.6px",
+    "fontWeight": "400",
+    "lineHeight": "20.4px",
+    "padding": "8px"
+  },
+  "inlineCode": {
+    "fontFamily": "SFMono-Regular, Menlo, Consolas, \"PT Mono\", \"Liberation Mono\", Courier, monospace",
+    "fontSize": "13.6px",
+    "fontWeight": "600",
+    "color": "rgb(207, 81, 72)",
+    "backgroundColor": "rgba(33, 27, 23, 0.05)",
+    "padding": "2.72px 5.44px",
+    "borderRadius": "4px"
+  }
+}

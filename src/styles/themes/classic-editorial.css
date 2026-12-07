@@ -1,0 +1,74 @@
+/* ============================================================================
+   DESIGN SYSTEM 2: Classic Editorial
+   Scoped strictly to [data-design-system="classic-editorial"]
+   Routes: /pricing, /enterprise, /product/ai, /templates, /customers, /teams
+   ============================================================================ */
+
+[data-design-system="classic-editorial"] {
+  --ds-font-display: "NotionInter", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-body: "NotionInter", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ds-font-serif: Georgia, "Times New Roman", serif;
+  --ds-font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ds-bg-canvas: #ffffff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-secondary: #f2f7f4;
+  --ds-bg-hover: #e2efe7;
+  --ds-bg-menu-btn: #f9f9f8;
+  --ds-bg-banner: #f2f7f4;
+
+  --ds-text-primary: rgba(0, 0, 0, 0.95);
+  --ds-text-subhead: #2c2c2b;
+  --ds-text-muted: #615d59;
+  --ds-text-active: #006837;
+
+  /* Nigerian Green & White CTA Tokens */
+  --ds-btn-primary-bg: #008751;
+  --ds-btn-primary-bg-hover: #006b3f;
+  --ds-btn-primary-fg: #ffffff;
+  --ds-btn-secondary-bg: #eef6f1;
+  --ds-btn-secondary-bg-hover: #dcece2;
+  --ds-btn-secondary-fg: #006837;
+  --ds-btn-radius: 8px;
+  --ds-btn-height: 40px;
+  --ds-btn-compact-height: 34px;
+  --ds-btn-padding: 8px 18px;
+
+  --ds-border-hairline: rgba(0, 0, 0, 0.1);
+  --ds-border-popover: rgba(0, 0, 0, 0.12);
+  --ds-shadow-popover: 0 14px 28px -6px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --ds-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #008751;
+  --ds-radius-card: 12px;
+  --ds-radius-popover: 12px;
+  --ds-radius-banner: 8px;
+
+  --ds-content-max: 1252px;
+  --ds-header-height: 64px;
+  --ds-section-gap: 96px;
+
+  --ds-h1-size: 64px;
+  --ds-h1-lh: 68px;
+  --ds-h1-weight: 700;
+  --ds-h2-size: 40px;
+  --ds-h2-lh: 44px;
+  --ds-h2-weight: 700;
+  --ds-h3-size: 20px;
+  --ds-h3-lh: 26px;
+  --ds-h3-weight: 600;
+  --ds-body-size: 16px;
+  --ds-body-lh: 24px;
+}
+
+@media (max-width: 1079px) {
+  [data-design-system="classic-editorial"] {
+    --ds-h1-size: 54px;
+    --ds-h1-lh: 58px;
+  }
+}
+
+@media (max-width: 599px) {
+  [data-design-system="classic-editorial"] {
+    --ds-h1-size: 40px;
+    --ds-h1-lh: 44px;
+  }
+}

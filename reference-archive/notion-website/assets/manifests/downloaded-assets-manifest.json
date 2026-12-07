@@ -1,0 +1,104 @@
+[
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/brain/thinking.mp4",
+    "localPath": "assets/videos/brain-thinking.mp4",
+    "bytes": 27657,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/brain/thinking.png",
+    "localPath": "assets/illustrations/brain-thinking-poster.png",
+    "bytes": 32703,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/desktop-wallpaper.jpg",
+    "localPath": "assets/images/hero-desktop-wallpaper.jpg",
+    "bytes": 357323,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/hero/ambitions-cover.jpg",
+    "localPath": "assets/images/hero-ambitions-cover.jpg",
+    "bytes": 4601,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/hero/workspace-icon.svg",
+    "localPath": "assets/icons/workspace-icon.svg",
+    "bytes": 952,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-1.svg",
+    "localPath": "assets/illustrations/collaborator-1.svg",
+    "bytes": 171434,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/hero/collaborator-2.svg",
+    "localPath": "assets/illustrations/collaborator-2.svg",
+    "bytes": 67952,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/amplitude.svg",
+    "localPath": "assets/icons/app-amplitude.svg",
+    "bytes": 1318,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/claude-round-dark.svg",
+    "localPath": "assets/icons/app-claude-round-dark.svg",
+    "bytes": 1789,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/chatgpt-round-light.svg",
+    "localPath": "assets/icons/app-chatgpt-round-light.svg",
+    "bytes": 2324,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://www.notion.com/front-static/pages/product/dollywood/app-icons/muse-round.svg",
+    "localPath": "assets/icons/app-muse-round.svg",
+    "bytes": 2017,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/6gu2Rybt4VdhS2GEEA99PO/da29ed051a3b0821f5dac4868dcb4403/OpenAI-homepage-cropped.svg",
+    "localPath": "assets/logos/customer-openai.svg",
+    "bytes": 1256,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/4aacFfCek6OBBghMJHaBSk/9cb5eb86db70a11dbb6bc62b6535293b/a24-mono.svg",
+    "localPath": "assets/logos/customer-a24.svg",
+    "bytes": 1046,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/6T4QxYfpIzIbZgWUSa5Rb1/8c6cb40bbf2304f8486222d777314b83/Figma_Wordmark__Black_.svg",
+    "localPath": "assets/logos/customer-figma.svg",
+    "bytes": 2342,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/4KBpzIRuWO9Bkoho07RwHW/7e608b80b697431b92ffb144e545cf3c/Ramp.svg",
+    "localPath": "assets/logos/customer-ramp.svg",
+    "bytes": 2381,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/5zvQQUAMUwmWaGbC9qhXpK/633c8d40bbbb2b42faec7ea3339788ff/cursor-logo-mono.svg",
+    "localPath": "assets/logos/customer-cursor.svg",
+    "bytes": 2018,
+    "status": "downloaded"
+  },
+  {
+    "sourceUrl": "https://images.ctfassets.net/spoqsaf9291f/6NEhbP27yAbhvWdLKPHTFV/6978b1603c567d69f5fe7b4895b1d30f/Vercel.svg",
+    "localPath": "assets/logos/customer-vercel.svg",
+    "bytes": 3620,
+    "status": "downloaded"
+  }
+]

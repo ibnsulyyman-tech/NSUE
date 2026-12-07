@@ -1,0 +1,90 @@
+/* ============================================================================
+   NSUE Events Coverflow Carousel (Section 4)
+   Based on Notion coverflow CSS (.qxO-qq_*)
+   ============================================================================ */
+
+.nsue-coverflow-viewport {
+  --coverflow-page-inset: 20px;
+  --coverflow-gutter: clamp(20px, 4.74vw, 90px);
+  --coverflow-lift-room: 24px;
+  --coverflow-lift: -8px;
+  --coverflow-card-width: min(276px, calc(100vw - 40px));
+  --coverflow-overlap: calc(var(--coverflow-card-width) * 100 / 276);
+  --coverflow-card-radius: 12px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-block: var(--coverflow-lift-room);
+  padding-inline: var(--coverflow-gutter);
+  margin-block: calc(-1 * var(--coverflow-lift-room));
+  scroll-padding-inline: var(--coverflow-gutter);
+}
+
+.nsue-coverflow-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 840px) {
+  .nsue-coverflow-viewport {
+    --coverflow-card-width: min(400px, calc(100vw - 40px));
+    --coverflow-overlap: calc(var(--coverflow-card-width) * 160 / 450);
+    --coverflow-card-radius: 16px;
+  }
+}
+
+.nsue-coverflow-track {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nsue-coverflow-slide {
+  flex: 0 0 auto;
+  width: var(--coverflow-card-width);
+  min-width: 0;
+  border-radius: var(--coverflow-card-radius);
+  box-shadow:
+    0 0.175px 1.041px rgba(0, 0, 0, 0.01),
+    0 0.8px 2.925px rgba(0, 0, 0, 0.02),
+    0 2.025px 7.847px rgba(0, 0, 0, 0.027),
+    0 4px 18px rgba(0, 0, 0, 0.04);
+  scroll-snap-align: start;
+  margin-inline-end: calc(-1 * var(--coverflow-overlap));
+  transition: transform 0.3s cubic-bezier(0.45, 0, 0.55, 1);
+  position: relative;
+}
+
+.nsue-coverflow-slide:last-child {
+  margin-inline-end: 0;
+}
+
+.nsue-coverflow-slide:hover,
+.nsue-coverflow-slide:focus-within {
+  transform: translateY(var(--coverflow-lift));
+}
+
+.nsue-coverflow-card {
+  aspect-ratio: 4 / 5.5;
+  border-radius: var(--coverflow-card-radius);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nsue-coverflow-viewport {
+    scroll-behavior: auto;
+  }
+  .nsue-coverflow-slide {
+    transition: none;
+  }
+  .nsue-coverflow-slide:hover,
+  .nsue-coverflow-slide:focus-within {
+    transform: none;
+  }
+}
