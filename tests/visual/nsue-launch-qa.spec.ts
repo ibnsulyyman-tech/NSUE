@@ -40,7 +40,7 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     });
   }
 
-  test("Header Resources menu, Announcement dismiss, and Join NSUE placeholder", async ({ page }) => {
+  test("Header Resources menu, Announcement dismiss, and Get Involved placeholder", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
 
@@ -57,8 +57,8 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     await expect(page.getByText("Student Help Center")).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // Join NSUE stays on homepage and does not navigate to /workspace
-    await page.getByRole("button", { name: "Join NSUE" }).first().click();
+    // Get Involved stays on homepage and does not navigate to /workspace
+    await page.getByRole("button", { name: "Get Involved" }).first().click();
     expect(page.url()).not.toContain("/workspace");
   });
 

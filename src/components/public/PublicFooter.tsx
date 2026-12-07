@@ -60,7 +60,7 @@ const FOOTER_COLUMNS = [
   {
     title: "Get involved",
     links: [
-      { label: "Join NSUE", href: "/workspace" },
+      { label: "Get Involved", href: "/workspace" },
       { label: "Support a student", href: "/donate" },
       { label: "Give in kind", href: "/donate#where-gift-goes" },
     ],

@@ -86,7 +86,7 @@ const WORKSPACE_SHOWCASE_CARDS = [
 ];
 
 function DualActionCtas({
-  primaryLabel = "Join NSUE today",
+  primaryLabel = "Get Involved today",
   primaryHref,
   secondaryLabel = "Support a student",
   secondaryHref = "/donate",
@@ -543,7 +543,7 @@ export function HomepageSections() {
         </p>
 
         <DualActionCtas
-          primaryLabel={heroOverride?.primaryCtaLabel || "Join NSUE today"}
+          primaryLabel={heroOverride?.primaryCtaLabel || "Get Involved today"}
           primaryHref={heroOverride?.primaryCtaHref}
           secondaryLabel={heroOverride?.secondaryCtaLabel || "Support a student"}
           secondaryHref={heroOverride?.secondaryCtaHref || "/donate"}
@@ -1284,7 +1284,7 @@ export function HomepageSections() {
           <br className="hidden sm:inline lg:hidden" /> your back.
         </h2>
         <DualActionCtas
-          primaryLabel="Join NSUE today"
+          primaryLabel="Get Involved today"
           secondaryLabel="Support a student"
           secondaryHref="/donate"
           heroStyle

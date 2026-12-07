@@ -252,7 +252,7 @@ export function PublicHeader() {
             onClick={handleJoinClick}
             className="inline-flex items-center justify-center h-[32px] px-3 py-1 rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none cursor-pointer transition-colors duration-150"
           >
-            Join NSUE
+            Get Involved
           </button>
         </div>
 
@@ -263,7 +263,7 @@ export function PublicHeader() {
             onClick={handleJoinClick}
             className="inline-flex items-center justify-center h-[32px] px-[11px] py-[3px] rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none cursor-pointer transition-colors duration-150"
           >
-            Join NSUE
+            Get Involved
           </button>
           <button
             type="button"
