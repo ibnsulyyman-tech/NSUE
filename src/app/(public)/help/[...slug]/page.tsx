@@ -4,8 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/public/PublicShell";
 import { PublicArticleView } from "@/components/public/PublicArticleView";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getPostSlug, type PublicPost } from "@/lib/public/site-data";
+import { getPublicPostBySlug } from "@/lib/public/server-data";
 import "@/styles/notion-help.css";
 
 interface HelpPageData {
@@ -38,26 +37,6 @@ function loadLegacyHelpPage(slug?: string[]): HelpPageData | null {
   }
 }
 
-async function findSupabaseHelpPost(slug: string): Promise<PublicPost | null> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return null;
-  }
-  try {
-    const supabase = await createSupabaseServerClient();
-    const { data } = await supabase
-      .from("public_posts")
-      .select("*")
-      .eq("kind", "help")
-      .eq("is_published", true);
-    const match = ((data ?? []) as PublicPost[]).find(
-      (p) => !p.is_archived && (getPostSlug(p) === slug || p.id === slug)
-    );
-    return match ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -65,17 +44,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   if (slug && slug.length === 1) {
-    const post = await findSupabaseHelpPost(slug[0]);
+    const post = await getPublicPostBySlug(slug[0], "help");
     if (post) {
       return {
         title: `${post.seo_title || post.title} | NSUE Help Center`,
         description: post.seo_description || post.tagline || undefined,
+        alternates: { canonical: `/help/${slug[0]}` },
       };
     }
   }
   const data = loadLegacyHelpPage(slug);
   return {
     title: data?.title ? `${data.title} | NSUE Help Center` : "NSUE Help Center",
+    alternates: {
+      canonical: slug && slug.length > 0 ? `/help/${slug.join("/")}` : "/help",
+    },
   };
 }
 
@@ -87,7 +70,7 @@ export default async function HelpDetailCatchAllPage({
   const { slug } = await params;
 
   if (slug && slug.length === 1) {
-    const post = await findSupabaseHelpPost(slug[0]);
+    const post = await getPublicPostBySlug(slug[0], "help");
     if (post) {
       return (
         <PublicArticleView

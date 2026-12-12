@@ -61,7 +61,17 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "invite") {
-      const { email, password, fullName, officeName, positionTitle, role, officePageId } = body;
+      const {
+        email,
+        password,
+        fullName,
+        officeName,
+        positionTitle,
+        role,
+        officePageId,
+        committees,
+        assignedUniversity,
+      } = body;
       if (!email || !password || !fullName || !officeName || !positionTitle) {
         return NextResponse.json(
           { error: "Full name, email, password, office, and position are required." },
@@ -93,6 +103,23 @@ export async function POST(req: NextRequest) {
 
       if (provErr) {
         return NextResponse.json({ error: provErr.message }, { status: 400 });
+      }
+
+      const assignmentId = (provData as { assignment_id?: string } | null)?.assignment_id;
+      const cleanCommittees = Array.isArray(committees)
+        ? committees.map((c: unknown) => String(c).trim()).filter(Boolean)
+        : [];
+      const cleanUniv = assignedUniversity ? String(assignedUniversity).trim() : null;
+
+      if (assignmentId && (cleanCommittees.length > 0 || cleanUniv)) {
+        await supabase
+          .from("executive_assignments")
+          .update({
+            committees: cleanCommittees,
+            assigned_university: cleanUniv,
+          })
+          .eq("id", assignmentId)
+          .eq("workspace_id", workspaceId);
       }
 
       const origin = req.nextUrl.origin;
@@ -154,15 +181,33 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "reassign") {
-      const { assignmentId, officeName, positionTitle, role, officePageId } = body;
+      const {
+        assignmentId,
+        officeName,
+        positionTitle,
+        role,
+        officePageId,
+        committees,
+        assignedUniversity,
+      } = body;
+      const updatePayload: Record<string, unknown> = {
+        office_name: officeName,
+        position_title: positionTitle,
+        role: role ?? "executive",
+        office_page_id: officePageId ?? null,
+      };
+      if (Array.isArray(committees)) {
+        updatePayload.committees = committees.map((c: unknown) => String(c).trim()).filter(Boolean);
+      }
+      if (assignedUniversity !== undefined) {
+        updatePayload.assigned_university = assignedUniversity
+          ? String(assignedUniversity).trim()
+          : null;
+      }
+
       const { data, error } = await supabase
         .from("executive_assignments")
-        .update({
-          office_name: officeName,
-          position_title: positionTitle,
-          role: role ?? "executive",
-          office_page_id: officePageId ?? null,
-        })
+        .update(updatePayload)
         .eq("id", assignmentId)
         .eq("workspace_id", workspaceId)
         .select()

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Input, Modal, Popover } from "@/components/ui";
-import { DEFAULT_FOOTER_COLUMNS, type PublicFooterColumn } from "@/lib/public/site-data";
+import { DEFAULT_FOOTER_COLUMNS } from "@/lib/public/site-data";
+import { usePublicSite } from "./PublicSiteContext";
 
 const LOCALES = [
   "English (US)",
@@ -68,27 +69,15 @@ const FOOTER_COLUMNS = [
 ];
 
 export function PublicFooter({ minimal = false }: { minimal?: boolean } = {}) {
+  const { navigation } = usePublicSite();
   const [langOpen, setLangOpen] = useState(false);
   const [selectedLocale, setSelectedLocale] = useState("English (US)");
   const [localeQuery, setLocaleQuery] = useState("");
   const [cookieOpen, setCookieOpen] = useState(false);
-  const [footerColumns, setFooterColumns] = useState<PublicFooterColumn[]>(DEFAULT_FOOTER_COLUMNS);
-
-  useEffect(() => {
-    let active = true;
-    void fetch("/api/public/site", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((json) => {
-        if (!active || !json?.navigation?.footer_columns) return;
-        if (Array.isArray(json.navigation.footer_columns) && json.navigation.footer_columns.length > 0) {
-          setFooterColumns(json.navigation.footer_columns);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const footerColumns =
+    Array.isArray(navigation.footer_columns) && navigation.footer_columns.length > 0
+      ? navigation.footer_columns
+      : DEFAULT_FOOTER_COLUMNS;
 
   const filteredLocales = useMemo(
     () =>

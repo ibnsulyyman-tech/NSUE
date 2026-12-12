@@ -14,7 +14,9 @@ import {
   Megaphone,
   Plus,
   Search,
+  ShieldAlert,
   Trash2,
+  Upload,
   User,
   Wallet,
   XCircle,
@@ -39,13 +41,25 @@ import {
   isUpcomingMeetingRow,
 } from "@/lib/workspace/notification-counts";
 import { deleteBlockFromSupabase } from "@/lib/workspace/content-repository";
+import { NSUE_COMMITTEES, NSUE_OFFICES } from "@/lib/workspace/nsue-offices";
 import { AssignTaskModal } from "./AssignTaskModal";
+import { PwaPushBanner } from "./PwaPushBanner";
+import { BulkTaskImportModal } from "./BulkTaskImportModal";
+import { SupportIntakeQueuePanel } from "./PhaseAOpsPanels";
+import {
+  DirectoryAndFreelancePanel,
+  IdCardManagementPanel,
+  SecretariatRentalsPanel,
+} from "./PhaseBOpsPanels";
 import type { DatabaseRowRecord } from "@/lib/workspace/phase4-types";
 
 type PresidencyTab =
   | "approvals"
   | "decisions"
   | "tasks"
+  | "escalations"
+  | "portals"
+  | "accountability"
   | "reports"
   | "meetings"
   | "finance"
@@ -120,10 +134,13 @@ export function PresidencyWorkspace({
     relationNamesByKey: {},
     financeSummary: [],
     pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
+    debtSummary: { count: 0, totalEgp: 0, paidEgp: 0, remainingEgp: 0 },
+    intakeSummary: { openCount: 0, urgentArrestCount: 0 },
   });
 
   // Modals & Filters
   const [assignTaskOpen, setAssignTaskOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [newDecisionOpen, setNewDecisionOpen] = useState(false);
   const [newMeetingOpen, setNewMeetingOpen] = useState(false);
   const [detailItem, setDetailItem] = useState<{
@@ -132,6 +149,7 @@ export function PresidencyWorkspace({
     dbTitle: string;
   } | null>(null);
   const [taskOfficeFilter, setTaskOfficeFilter] = useState("ALL");
+  const [taskCommitteeFilter, setTaskCommitteeFilter] = useState("ALL");
   const [taskSearch, setTaskSearch] = useState("");
   const [decisionSearch, setDecisionSearch] = useState("");
   const [newPriorityText, setNewPriorityText] = useState("");
@@ -340,12 +358,60 @@ export function PresidencyWorkspace({
       ) {
         return false;
       }
+      if (
+        taskCommitteeFilter !== "ALL" &&
+        !readPropText(t, "Committees")
+          .toLowerCase()
+          .includes(taskCommitteeFilter.toLowerCase())
+      ) {
+        return false;
+      }
       if (!q) return true;
       const title = readPropText(t, "Task Title").toLowerCase();
       const owner = getRelName(t.id, "Responsible Executive").toLowerCase();
       return title.includes(q) || owner.includes(q);
     });
-  }, [tasks, taskOfficeFilter, taskSearch, getRelName]);
+  }, [tasks, taskOfficeFilter, taskCommitteeFilter, taskSearch, getRelName]);
+
+  const officeScorecard = useMemo(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    return NSUE_OFFICES.map((office) => {
+      const short = office.officeName
+        .replace("Office of the ", "")
+        .replace(" Secretary", "")
+        .replace(" (PRO)", "")
+        .toLowerCase();
+      const matchingTasks = tasks.filter((t) => {
+        const dept = readPropText(t, "Department / Office").toLowerCase();
+        return (
+          dept.includes(short) ||
+          (short.includes("pro") && dept.includes("public")) ||
+          (short.includes("financial") && dept.includes("finance"))
+        );
+      });
+      const openCount = matchingTasks.filter((t) => isOpenTaskRow(t)).length;
+      const overdueCount = matchingTasks.filter((t) => {
+        if (!isOpenTaskRow(t)) return false;
+        const due = readPropText(t, "Due Date").slice(0, 10);
+        return Boolean(due && due < todayIso);
+      }).length;
+      const reportsCount = reports.filter((r) => {
+        const ro = readPropText(r, "Office").toLowerCase();
+        return (
+          ro.includes(short) ||
+          (short.includes("pro") && ro.includes("public")) ||
+          (short.includes("financial") && ro.includes("finance"))
+        );
+      }).length;
+      return {
+        officeName: office.officeName,
+        positionsCount: office.positions.length,
+        openCount,
+        overdueCount,
+        reportsCount,
+      };
+    });
+  }, [tasks, reports]);
 
   const filteredDecisions = useMemo(() => {
     const q = decisionSearch.trim().toLowerCase();
@@ -384,6 +450,23 @@ export function PresidencyWorkspace({
         )
       );
       showToast(successMsg);
+      const officeTarget = readPropText(row, "Department / Office") || readPropText(row, "Office") || "";
+      const itemTitle =
+        readPropText(row, "Task Title") ||
+        readPropText(row, "Decision Title") ||
+        readPropText(row, "Content Title") ||
+        dbTitle;
+      void fetch("/api/notifications/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workspaceId,
+          title: successMsg,
+          message: `${itemTitle} — updated by ${executiveName}.`,
+          officeName: officeTarget || "All",
+          url: "/workspace",
+        }),
+      }).catch(() => {});
       await refresh();
       setDetailItem(null);
     } catch (err) {
@@ -546,6 +629,9 @@ export function PresidencyWorkspace({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:inline-flex">
+              <PwaPushBanner workspaceId={workspaceId} />
+            </div>
             <button
               type="button"
               onClick={() => setNewDecisionOpen(true)}
@@ -661,41 +747,42 @@ export function PresidencyWorkspace({
             })}
           </section>
 
-          {/* Open Student Support Cases Alert Banner (if any open emergencies/enquiries exist) */}
-          {!loading && openStudentCases.length > 0 ? (
-            <div className="p-4 rounded-[14px] border border-[#a16c00]/25 bg-[#ffe4af]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Open Student Support Cases / Urgent Arrests Banner */}
+          {!loading && (openStudentCases.length > 0 || bundle.intakeSummary.openCount > 0) ? (
+            <div
+              className={`p-4 rounded-[14px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                bundle.intakeSummary.urgentArrestCount > 0
+                  ? "border-[#d92d20]/40 bg-[#fef3f2]"
+                  : "border-[#a16c00]/25 bg-[#ffe4af]/35"
+              }`}
+            >
               <div className="flex items-start gap-2.5">
-                <LifeBuoy
-                  size={18}
-                  className="text-[#a16c00] shrink-0 mt-0.5"
-                />
+                {bundle.intakeSummary.urgentArrestCount > 0 ? (
+                  <ShieldAlert size={18} className="text-[#b01601] shrink-0 mt-0.5" />
+                ) : (
+                  <LifeBuoy size={18} className="text-[#a16c00] shrink-0 mt-0.5" />
+                )}
                 <div className="text-[13px]">
                   <strong className="font-medium text-[var(--ds-text-primary)]">
-                    {openStudentCases.length} open student support case
-                    {openStudentCases.length === 1 ? "" : "s"}
+                    {bundle.intakeSummary.urgentArrestCount > 0
+                      ? `${bundle.intakeSummary.urgentArrestCount} urgent police arrest / Embassy escalation(s)`
+                      : `${openStudentCases.length + bundle.intakeSummary.openCount} open student support case(s)`}
                   </strong>{" "}
                   <span className="text-[var(--ds-text-muted)]">
-                    currently active in Student Enquiries and Support.
+                    awaiting review in Student Escalations &amp; Support.
                   </span>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  const first = openStudentCases[0];
-                  setDetailItem({
-                    kind: "Student Support Case",
-                    row: first,
-                    dbTitle: "Student Enquiries and Support Cases",
-                  });
-                }}
+                onClick={() => setTab("escalations")}
                 className={getButtonClasses({
                   variant: "outline",
                   size: "sm",
                 })}
                 style={{ borderRadius: "var(--ds-btn-radius)" }}
               >
-                View latest case
+                Open Escalations
               </button>
             </div>
           ) : null}
@@ -721,6 +808,21 @@ export function PresidencyWorkspace({
                   id: "tasks",
                   label: "Union Tasks",
                   badge: activeTasksCount,
+                },
+                {
+                  id: "escalations",
+                  label: "Escalations",
+                  badge: openStudentCases.length + bundle.intakeSummary.openCount,
+                },
+                {
+                  id: "portals",
+                  label: "ID Cards & Rentals",
+                  badge: 0,
+                },
+                {
+                  id: "accountability",
+                  label: "Office Scorecard",
+                  badge: 0,
                 },
                 {
                   id: "reports",
@@ -1114,6 +1216,31 @@ export function PresidencyWorkspace({
                       </option>
                     ))}
                   </select>
+                  <select
+                    aria-label="Filter tasks by committee"
+                    value={taskCommitteeFilter}
+                    onChange={(e) => setTaskCommitteeFilter(e.target.value)}
+                    className="h-[36px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  >
+                    <option value="ALL">All committees</option>
+                    {NSUE_COMMITTEES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setBulkImportOpen(true)}
+                    className={getButtonClasses({
+                      variant: "secondary",
+                      size: "md",
+                    })}
+                    style={{ borderRadius: "var(--ds-btn-radius)" }}
+                  >
+                    <Upload size={15} />
+                    <span>Bulk import</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setAssignTaskOpen(true)}
@@ -1218,6 +1345,87 @@ export function PresidencyWorkspace({
                   })}
                 </div>
               )}
+            </section>
+          ) : tab === "escalations" ? (
+            <section className="space-y-5">
+              <div className="space-y-1">
+                <h2
+                  className="m-0 text-[22px] font-medium"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Student Escalations &amp; Embassy Liaison Queue
+                </h2>
+                <p className="m-0 text-[13px] text-[var(--ds-text-muted)]">
+                  Live student intake from /contact and active welfare or arrest cases.
+                </p>
+              </div>
+              <SupportIntakeQueuePanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "portals" ? (
+            <section className="space-y-8">
+              <div className="space-y-4">
+                <h2
+                  className="m-0 text-[22px] font-medium"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Student ID Card Applications &amp; InstaPay Verification
+                </h2>
+                <IdCardManagementPanel workspaceId={workspaceId} />
+              </div>
+              <div className="space-y-4">
+                <h2
+                  className="m-0 text-[22px] font-medium"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Secretariat Rentals &amp; Monthly State-Union Quotas
+                </h2>
+                <SecretariatRentalsPanel workspaceId={workspaceId} />
+              </div>
+              <div className="space-y-4">
+                <h2
+                  className="m-0 text-[22px] font-medium"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Business Directory &amp; Freelancing Hub Approvals
+                </h2>
+                <DirectoryAndFreelancePanel workspaceId={workspaceId} />
+              </div>
+            </section>
+          ) : tab === "accountability" ? (
+            <section className="space-y-4">
+              <div className="space-y-1">
+                <h2
+                  className="m-0 text-[22px] font-medium"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  9-Office Accountability Scorecard
+                </h2>
+                <p className="m-0 text-[13px] text-[var(--ds-text-muted)]">
+                  Open tasks, overdue items, and submitted reports across all 9 union offices.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {officeScorecard.map((sc) => (
+                  <div
+                    key={sc.officeName}
+                    className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
+                  >
+                    <div className="text-[14px] font-semibold text-[var(--ds-text-primary)]">
+                      {sc.officeName}
+                    </div>
+                    <div className="text-[12px] text-[var(--ds-text-muted)]">
+                      {sc.positionsCount} executive seat{sc.positionsCount === 1 ? "" : "s"}
+                    </div>
+                    <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex items-center justify-between text-[12px] tabular-nums">
+                      <span>Open: <strong>{sc.openCount}</strong></span>
+                      <span className={sc.overdueCount > 0 ? "text-[#b01601] font-semibold" : ""}>
+                        Overdue: {sc.overdueCount}
+                      </span>
+                      <span>Reports: <strong>{sc.reportsCount}</strong></span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
           ) : tab === "reports" ? (
             <section className="space-y-4">
@@ -1532,7 +1740,7 @@ export function PresidencyWorkspace({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
                   <div className="text-[13px] text-[var(--ds-text-muted)]">
                     Total Income
@@ -1559,6 +1767,17 @@ export function PresidencyWorkspace({
                   <div className="mt-1 text-[12px] text-[var(--ds-text-active)]">
                     {bundle.pledgesSummary.count} pledge
                     {bundle.pledgesSummary.count === 1 ? "" : "s"}
+                  </div>
+                </div>
+                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[13px] text-[var(--ds-text-muted)]">
+                    Inherited Debt Remaining
+                  </div>
+                  <div className="mt-1.5 text-[24px] font-medium text-[#b01601] tabular-nums">
+                    EGP {bundle.debtSummary.remainingEgp.toLocaleString()}
+                  </div>
+                  <div className="mt-1 text-[12px] text-[var(--ds-text-muted)]">
+                    Paid EGP {bundle.debtSummary.paidEgp.toLocaleString()} ({bundle.debtSummary.count} item{bundle.debtSummary.count === 1 ? "" : "s"})
                   </div>
                 </div>
               </div>
@@ -2046,6 +2265,13 @@ export function PresidencyWorkspace({
           </div>
         ) : null}
       </Modal>
+
+      <BulkTaskImportModal
+        open={bulkImportOpen}
+        onClose={() => setBulkImportOpen(false)}
+        workspaceId={workspaceId}
+        onImported={() => void refresh()}
+      />
     </div>
   );
 }

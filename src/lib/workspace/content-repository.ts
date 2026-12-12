@@ -767,6 +767,7 @@ export async function assignExecutiveTaskInSupabase(input: {
   dueDate: string;
   assignedBy: string;
   notes?: string;
+  committees?: string[];
 }): Promise<void> {
   if (!isSupabaseConfigured()) return;
   const supabase = createSupabaseBrowserClient();
@@ -901,6 +902,44 @@ export async function assignExecutiveTaskInSupabase(input: {
         input.workspaceId,
         notesProp,
         input.notes.trim()
+      )
+    );
+  }
+
+  let committeesProp = findProp("Committees");
+  if (!committeesProp && input.committees && input.committees.length > 0) {
+    const { data: createdProp } = await supabase
+      .from("database_properties")
+      .insert({
+        database_id: taskDb.id,
+        workspace_id: input.workspaceId,
+        name: "Committees",
+        slug: "committees",
+        type: "multi_select",
+        position: "z1",
+      })
+      .select("*")
+      .maybeSingle();
+    if (createdProp) {
+      committeesProp = {
+        id: String(createdProp.id),
+        databaseId: String(createdProp.database_id),
+        name: String(createdProp.name),
+        slug: String(createdProp.slug),
+        type: createdProp.type as DatabasePropertyRecord["type"],
+        position: String(createdProp.position ?? "z1"),
+        config: (createdProp.config as DatabasePropertyRecord["config"]) ?? {},
+      };
+    }
+  }
+  if (committeesProp && input.committees && input.committees.length > 0) {
+    updates.push(
+      updateRecordPropertyInSupabase(
+        created.id,
+        created.pageId,
+        input.workspaceId,
+        committeesProp,
+        input.committees
       )
     );
   }

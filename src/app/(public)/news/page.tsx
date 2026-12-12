@@ -55,7 +55,7 @@ export default function NewsPage() {
   const [releases, setReleases] = useState<NewsRelease[]>([]);
 
   useEffect(() => {
-    void fetch("/api/public/news", { cache: "no-store" })
+    void fetch("/api/public/news")
       .then((r) => r.json())
       .then((json) => {
         if (json.hero) setHero(json.hero);

@@ -10,11 +10,13 @@ import {
   Search,
   Settings,
   Trash2,
+  Upload,
   User,
 } from "lucide-react";
 import { Modal, getButtonClasses, useToast } from "@/components/ui";
 import { NotificationBadge } from "@/components/workspace/NotificationBadge";
 import {
+  createTypedRecord,
   loadExecutiveWorkspaceData,
   readField,
   setRecordFields,
@@ -38,6 +40,25 @@ import { AssignTaskModal } from "./AssignTaskModal";
 import { SettingsMembersModal } from "./SettingsMembersModal";
 import { ProPublishingStudio } from "./ProPublishingStudio";
 import { DonationPledgesPanel } from "./DonationPledgesPanel";
+import { PwaPushBanner } from "./PwaPushBanner";
+import { BulkTaskImportModal } from "./BulkTaskImportModal";
+import { NSUE_COMMITTEES } from "@/lib/workspace/nsue-offices";
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { slugifyTitle } from "@/lib/public/site-data";
+import type { PropertyCellValue } from "@/lib/workspace/phase4-types";
+import {
+  CampusRepsAndEscalationsPanel,
+  InheritedDebtPanel,
+  SecretariatOpsPanel,
+  SportsMatchesPanel,
+  SportsTryoutsPanel,
+  SupportIntakeQueuePanel,
+} from "./PhaseAOpsPanels";
+import {
+  DirectoryAndFreelancePanel,
+  IdCardManagementPanel,
+  SecretariatRentalsPanel,
+} from "./PhaseBOpsPanels";
 import {
   ExecutiveCreateModals,
   type CreateModalKind,
@@ -65,6 +86,10 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     tabs: [
       { id: "capture", label: "Quick Capture" },
       { id: "tasks", label: "All Union Tasks" },
+      { id: "operations", label: "Secretariat Ops" },
+      { id: "rentals", label: "Hall Rentals" },
+      { id: "intake", label: "Student Intake" },
+      { id: "portals", label: "Directory & Freelance" },
       { id: "reports", label: "Office Reports" },
       { id: "handover", label: "Handover Register" },
       { id: "meetings", label: "Meetings & Decisions" },
@@ -80,6 +105,9 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Education",
     tabs: [
       { id: "universities", label: "Egyptian Universities" },
+      { id: "id_cards", label: "ID Card Portal" },
+      { id: "academic_support", label: "Campus Reps & Intake" },
+      { id: "portals", label: "Freelance & Directory" },
       { id: "tasks", label: "Tasks" },
       { id: "projects", label: "Programmes & Seminars" },
       { id: "meetings", label: "Meetings" },
@@ -97,6 +125,7 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     tabs: [
       { id: "website", label: "Website Publishing" },
       { id: "media", label: "Media Queue" },
+      { id: "portals", label: "Directory & Freelance" },
       { id: "tasks", label: "Tasks" },
       { id: "projects", label: "Events & Campaigns" },
       { id: "meetings", label: "Meetings" },
@@ -113,7 +142,11 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     tabs: [
       { id: "budget", label: "Budget Summary" },
       { id: "ledger", label: "Transactions" },
+      { id: "id_cards", label: "ID Card Proofs" },
+      { id: "rentals", label: "Hall Rentals" },
+      { id: "debts", label: "Inherited Debts" },
       { id: "pledges", label: "Donation Pledges" },
+      { id: "portals", label: "Directory Approvals" },
       { id: "tasks", label: "Tasks" },
       { id: "meetings", label: "Meetings" },
       { id: "reports", label: "Reports" },
@@ -129,6 +162,7 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Institutional Engagement",
     tabs: [
       { id: "contacts", label: "Partner Directory" },
+      { id: "projects", label: "Engagements & Visits" },
       { id: "tasks", label: "Tasks" },
       { id: "meetings", label: "Meetings" },
       { id: "reports", label: "Reports" },
@@ -144,6 +178,7 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Welfare",
     tabs: [
       { id: "cases", label: "Student Support" },
+      { id: "intake", label: "Live Intake" },
       { id: "projects", label: "Welfare Programmes" },
       { id: "tasks", label: "Tasks" },
       { id: "meetings", label: "Meetings" },
@@ -160,6 +195,7 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Welfare",
     tabs: [
       { id: "cases", label: "Support Cases" },
+      { id: "intake", label: "Live Intake" },
       { id: "contacts", label: "Partner Contacts" },
     ],
     primaryCta: { label: "New support case", action: "case" },
@@ -188,6 +224,8 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Sports",
     tabs: [
       { id: "projects", label: "Tournaments & Events" },
+      { id: "tryouts", label: "Teams & Tryouts" },
+      { id: "matches", label: "Fixtures & Results" },
       { id: "tasks", label: "Tasks" },
       { id: "meetings", label: "Meetings" },
       { id: "reports", label: "Reports" },
@@ -252,19 +290,42 @@ export function ExecutiveOfficeWorkspace({
   roleKey,
   executiveName,
   isGeneralSecretary,
+  initialTab,
 }: {
   workspaceId: string;
   pageTitle: string;
   roleKey: OfficeWorkspaceRole;
   executiveName: string;
   isGeneralSecretary: boolean;
+  initialTab?: string;
 }) {
   const meta = OFFICE_META[roleKey];
   const { showToast } = useToast();
 
-  const [tab, setTab] = useState(meta.tabs[0].id);
+  const [tab, setTab] = useState(initialTab || meta.tabs[0].id);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [taskOfficeFilter, setTaskOfficeFilter] = useState("ALL");
+  const [taskCommitteeFilter, setTaskCommitteeFilter] = useState("ALL");
+  const [taskStatusFilter, setTaskStatusFilter] = useState("ALL");
+  const [mediaApprovalFilter, setMediaApprovalFilter] = useState("ALL");
+  const [mediaStageFilter, setMediaStageFilter] = useState("ALL");
+  const [univSearch, setUnivSearch] = useState("");
+  const [univCityFilter, setUnivCityFilter] = useState("ALL");
+  const [univVerifyFilter, setUnivVerifyFilter] = useState("ALL");
+  const [contactSearch, setContactSearch] = useState("");
+  const [contactTypeFilter, setContactTypeFilter] = useState("ALL");
+  const [contactTrackFilter, setContactTrackFilter] = useState("ALL");
+  const [contactStatusFilter, setContactStatusFilter] = useState("ALL");
+  const [caseSearch, setCaseSearch] = useState("");
+  const [caseStatusFilter, setCaseStatusFilter] = useState("ALL");
+  const [casePriorityFilter, setCasePriorityFilter] = useState("ALL");
+  const [projectSearch, setProjectSearch] = useState("");
+  const [projectStatusFilter, setProjectStatusFilter] = useState("ALL");
+  const [projectFundingFilter, setProjectFundingFilter] = useState("ALL");
+  const [txSearch, setTxSearch] = useState("");
+  const [txKindFilter, setTxKindFilter] = useState("ALL");
+  const [txVerifyFilter, setTxVerifyFilter] = useState("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bundle, setBundle] = useState<ExecutiveDataBundle>({
     schemasByTitle: {},
@@ -276,6 +337,11 @@ export function ExecutiveOfficeWorkspace({
 
   const [createKind, setCreateKind] = useState<CreateModalKind>(null);
   const [assignOpen, setAssignOpen] = useState(false);
+  const [assignPrefill, setAssignPrefill] = useState<{
+    title: string;
+    notes: string;
+  } | null>(null);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const [detailItem, setDetailItem] = useState<{
     kind: string;
@@ -299,9 +365,12 @@ export function ExecutiveOfficeWorkspace({
   }, [workspaceId, roleKey, showToast]);
 
   useEffect(() => {
-    setTab(meta.tabs[0].id);
+    setTab(initialTab || meta.tabs[0].id);
     setSearch("");
-  }, [roleKey, meta.tabs]);
+    setTaskOfficeFilter("ALL");
+    setTaskCommitteeFilter("ALL");
+    setTaskStatusFilter("ALL");
+  }, [roleKey, meta.tabs, initialTab]);
 
   useEffect(() => {
     void refresh();
@@ -328,13 +397,56 @@ export function ExecutiveOfficeWorkspace({
         : allTasks,
     [allTasks, meta.deptFilter]
   );
+  const taskOffices = useMemo(() => {
+    const set = new Set<string>();
+    for (const t of allTasks) {
+      const d = readField(t, "Department / Office");
+      if (d) set.add(d);
+    }
+    return Array.from(set).sort();
+  }, [allTasks]);
+
   const scopedTasks = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return officeTasks;
-    return officeTasks.filter((t) =>
-      readField(t, "Task Title").toLowerCase().includes(q)
-    );
-  }, [officeTasks, search]);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    return officeTasks.filter((t) => {
+      if (
+        taskOfficeFilter !== "ALL" &&
+        readField(t, "Department / Office") !== taskOfficeFilter
+      ) {
+        return false;
+      }
+      if (
+        taskCommitteeFilter !== "ALL" &&
+        !readField(t, "Committees")
+          .toLowerCase()
+          .includes(taskCommitteeFilter.toLowerCase())
+      ) {
+        return false;
+      }
+      if (taskStatusFilter !== "ALL") {
+        const st = normStatus(readField(t, "Status"));
+        if (taskStatusFilter === "OPEN" && !isOpenTaskRow(t)) return false;
+        if (taskStatusFilter === "OVERDUE") {
+          const due = readField(t, "Due Date").slice(0, 10);
+          if (!isOpenTaskRow(t) || !due || due >= todayIso) return false;
+        } else if (
+          taskStatusFilter !== "OPEN" &&
+          st.toLowerCase() !== taskStatusFilter.toLowerCase()
+        ) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      return readField(t, "Task Title").toLowerCase().includes(q);
+    });
+  }, [
+    officeTasks,
+    search,
+    taskOfficeFilter,
+    taskCommitteeFilter,
+    taskStatusFilter,
+  ]);
 
   const allReports = useMemo(
     () => bundle.rowsByDbTitle["Executive Activity Reports"] ?? [],
@@ -359,7 +471,11 @@ export function ExecutiveOfficeWorkspace({
     if (roleKey === "pro" || roleKey === "general_secretary") return allProjects;
     return allProjects.filter((p) => {
       const cat = readField(p, "Project Category").toLowerCase();
-      return !cat || cat.includes(meta.projectCategory.toLowerCase());
+      if (!cat) return true;
+      if (roleKey === "social") {
+        return cat.includes("social") || cat.includes("cultural");
+      }
+      return cat.includes(meta.projectCategory.toLowerCase());
     });
   }, [allProjects, roleKey, meta.projectCategory]);
 
@@ -452,7 +568,7 @@ export function ExecutiveOfficeWorkspace({
   const handleFieldChange = async (
     dbTitle: string,
     row: DatabaseRowRecord,
-    fields: Record<string, string>,
+    fields: Record<string, PropertyCellValue>,
     toastMsg: string
   ) => {
     const schema = bundle.schemasByTitle[dbTitle];
@@ -464,6 +580,48 @@ export function ExecutiveOfficeWorkspace({
       await refresh();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not update item");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePublishMediaToWebsite = async (m: DatabaseRowRecord) => {
+    if (!isSupabaseConfigured()) return;
+    const title = readField(m, "Content Title") || "NSUE Update";
+    const bodyText = readField(m, "Content") || "";
+    const cat = readField(m, "Content Category") || "Union Update";
+    const kindVal = cat.toLowerCase().includes("event") ? "event" : "news";
+
+    setBusyId(m.id);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const slug = `${slugifyTitle(title)}-${Date.now().toString(36).slice(-4)}`;
+      const { error } = await supabase.from("public_posts").insert({
+        workspace_id: workspaceId,
+        kind: kindVal,
+        slug,
+        title,
+        tagline: bodyText.slice(0, 140),
+        category: cat,
+        body: bodyText,
+        author_name: executiveName || "PRO",
+        is_published: true,
+        published_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      const schema = bundle.schemasByTitle["Media, Announcements and Communications"];
+      if (schema) {
+        await setRecordFields(workspaceId, schema, m, {
+          Status: "Published",
+          "Production Stage": "Posted",
+          "Publication Date": { start: new Date().toISOString().slice(0, 10), end: null },
+          "Published URL": `${window.location.origin}/${kindVal}/${slug}`,
+        });
+      }
+      showToast("Published directly to NSUE public website!");
+      await refresh();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not publish post");
     } finally {
       setBusyId(null);
     }
@@ -517,6 +675,9 @@ export function ExecutiveOfficeWorkspace({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:inline-flex">
+              <PwaPushBanner workspaceId={workspaceId} />
+            </div>
             {isGeneralSecretary ? (
               <button
                 type="button"
@@ -567,7 +728,7 @@ export function ExecutiveOfficeWorkspace({
       <main className="flex-1 w-full">
         <div className="mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
           {/* Office Heading */}
-          <section className="space-y-1.5">
+          <section className="space-y-2.5">
             <h1
               className="m-0 text-[30px] sm:text-[38px] font-medium leading-[1.12] tracking-[-0.025em]"
               style={{ fontFamily: "var(--ds-font-display)" }}
@@ -577,6 +738,40 @@ export function ExecutiveOfficeWorkspace({
             <p className="m-0 text-[15px] text-[var(--ds-text-muted)] max-w-[70ch]">
               {meta.subtitle}
             </p>
+            {/* Mobile quick actions bar so team management, alerts, and reports are reachable on phones */}
+            <div className="flex flex-wrap items-center gap-2 pt-1 md:hidden">
+              <div className="sm:hidden">
+                <PwaPushBanner workspaceId={workspaceId} />
+              </div>
+              {isGeneralSecretary ? (
+                <button
+                  type="button"
+                  onClick={() => setTeamOpen(true)}
+                  className={getButtonClasses({
+                    variant: "outline",
+                    size: "sm",
+                  })}
+                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                >
+                  <Settings size={14} />
+                  <span>Manage team</span>
+                </button>
+              ) : null}
+              {roleKey !== "student_support" ? (
+                <button
+                  type="button"
+                  onClick={() => setCreateKind("report")}
+                  className={getButtonClasses({
+                    variant: "secondary",
+                    size: "sm",
+                    className: "sm:hidden",
+                  })}
+                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                >
+                  <span>Submit report</span>
+                </button>
+              ) : null}
+            </div>
           </section>
 
           {/* Navigation Pills */}
@@ -637,19 +832,93 @@ export function ExecutiveOfficeWorkspace({
                       className="h-[36px] w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                     />
                   </div>
-                  {roleKey === "general_secretary" ? (
-                    <button
-                      type="button"
-                      onClick={() => setAssignOpen(true)}
-                      className={getButtonClasses({
-                        variant: "primary",
-                        size: "md",
-                      })}
-                      style={{ borderRadius: "var(--ds-btn-radius)" }}
+                  {roleKey === "education" ||
+                  roleKey === "international" ||
+                  roleKey === "social" ||
+                  roleKey === "sports" ||
+                  roleKey === "finance" ? (
+                    <select
+                      aria-label="Filter tasks by committee"
+                      value={taskCommitteeFilter}
+                      onChange={(e) => setTaskCommitteeFilter(e.target.value)}
+                      className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                     >
-                      <ClipboardCheck size={15} />
-                      <span>Assign task</span>
-                    </button>
+                      <option value="ALL">All committees</option>
+                      {NSUE_COMMITTEES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                  {roleKey === "general_secretary" ? (
+                    <>
+                      <select
+                        aria-label="Filter tasks by office"
+                        value={taskOfficeFilter}
+                        onChange={(e) => setTaskOfficeFilter(e.target.value)}
+                        className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      >
+                        <option value="ALL">All offices</option>
+                        {taskOffices.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Filter tasks by committee"
+                        value={taskCommitteeFilter}
+                        onChange={(e) => setTaskCommitteeFilter(e.target.value)}
+                        className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      >
+                        <option value="ALL">All committees</option>
+                        {NSUE_COMMITTEES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Filter tasks by status"
+                        value={taskStatusFilter}
+                        onChange={(e) => setTaskStatusFilter(e.target.value)}
+                        className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      >
+                        <option value="ALL">All statuses</option>
+                        <option value="OPEN">Open tasks</option>
+                        <option value="OVERDUE">Overdue</option>
+                        <option value="Blocked">Blocked</option>
+                        <option value="Completed">Completed</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setBulkImportOpen(true)}
+                        className={getButtonClasses({
+                          variant: "secondary",
+                          size: "md",
+                        })}
+                        style={{ borderRadius: "var(--ds-btn-radius)" }}
+                      >
+                        <Upload size={15} />
+                        <span>Bulk import</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAssignPrefill(null);
+                          setAssignOpen(true);
+                        }}
+                        className={getButtonClasses({
+                          variant: "primary",
+                          size: "md",
+                        })}
+                        style={{ borderRadius: "var(--ds-btn-radius)" }}
+                      >
+                        <ClipboardCheck size={15} />
+                        <span>Assign task</span>
+                      </button>
+                    </>
                   ) : null}
                 </div>
               </div>
@@ -842,7 +1111,7 @@ export function ExecutiveOfficeWorkspace({
             </section>
           ) : tab === "projects" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
@@ -862,6 +1131,79 @@ export function ExecutiveOfficeWorkspace({
                   <span>Add programme</span>
                 </button>
               </div>
+
+              {/* Summary Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Total Events</div>
+                  <div className="mt-1 text-[20px] font-semibold tabular-nums">
+                    {scopedProjects.length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Active / Planning</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#a16c00] tabular-nums">
+                    {scopedProjects.filter(isActiveProjectRow).length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Funding Confirmed</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#0f6220] tabular-nums">
+                    {
+                      scopedProjects.filter((p) => {
+                        const f = readField(p, "Funding Status").toLowerCase();
+                        return f.includes("confirmed") || f.includes("self-funded");
+                      }).length
+                    }
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Completed</div>
+                  <div className="mt-1 text-[20px] font-semibold tabular-nums">
+                    {
+                      scopedProjects.filter(
+                        (p) => readField(p, "Status").toLowerCase() === "completed"
+                      ).length
+                    }
+                  </div>
+                </div>
+              </div>
+
+              {/* Filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={projectSearch}
+                  onChange={(e) => setProjectSearch(e.target.value)}
+                  placeholder="Search event or programme..."
+                  className="h-[36px] w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                />
+                <select
+                  aria-label="Filter programmes by status"
+                  value={projectStatusFilter}
+                  onChange={(e) => setProjectStatusFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="Idea">Idea</option>
+                  <option value="Planning">Planning</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+                <select
+                  aria-label="Filter programmes by funding"
+                  value={projectFundingFilter}
+                  onChange={(e) => setProjectFundingFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All funding</option>
+                  <option value="Confirmed Sponsorship">Confirmed Sponsorship</option>
+                  <option value="Self-Funded">Self-Funded</option>
+                  <option value="Unfunded — Needs Sponsor">Unfunded — Needs Sponsor</option>
+                </select>
+              </div>
+
               {scopedProjects.length === 0 ? (
                 <EmptyState
                   title="No programmes or events yet"
@@ -869,55 +1211,238 @@ export function ExecutiveOfficeWorkspace({
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {scopedProjects.map((p) => (
-                    <div
-                      key={p.id}
-                      className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-[12px] text-[var(--ds-text-muted)]">
-                            {readField(p, "Project Category") || "Programme"}{" "}
-                            {readField(p, "Start Date")
-                              ? `· ${readField(p, "Start Date")}`
-                              : ""}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDetailItem({
-                                kind: "Programme / Event",
-                                dbTitle: "Projects, Programmes and Events",
-                                row: p,
-                              })
-                            }
-                            className="mt-1 text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
-                          >
-                            {readField(p, "Project / Event Name") ||
-                              "Untitled Event"}
-                          </button>
-                        </div>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                            readField(p, "Priority") || "Medium"
-                          )}`}
+                  {scopedProjects
+                    .filter((p) => {
+                      const st = readField(p, "Status") || "Planning";
+                      const fund = readField(p, "Funding Status") || "Unfunded — Needs Sponsor";
+                      if (projectStatusFilter !== "ALL" && st !== projectStatusFilter) return false;
+                      if (projectFundingFilter !== "ALL" && fund !== projectFundingFilter) return false;
+                      const q = projectSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        readField(p, "Project / Event Name").toLowerCase().includes(q) ||
+                        readField(p, "Description").toLowerCase().includes(q)
+                      );
+                    })
+                    .map((p) => {
+                      const projStatus = readField(p, "Status") || "Planning";
+                      const fundingStatus =
+                        readField(p, "Funding Status") || "Unfunded — Needs Sponsor";
+                      const budget = readField(p, "Budget Estimate");
+                      const actualSpend = readField(p, "Actual Expenditure");
+                      return (
+                        <div
+                          key={p.id}
+                          className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-3"
                         >
-                          {readField(p, "Priority") || "Medium"}
-                        </span>
-                      </div>
-                      {readField(p, "Description") ? (
-                        <p className="m-0 text-[13px] text-[var(--ds-text-muted)] line-clamp-2">
-                          {readField(p, "Description")}
-                        </p>
-                      ) : null}
-                    </div>
-                  ))}
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[12px] text-[var(--ds-text-muted)]">
+                                {readField(p, "Project Category") || "Programme"}{" "}
+                                {readField(p, "Start Date")
+                                  ? `· ${readField(p, "Start Date")}`
+                                  : ""}
+                                {budget ? ` · Est. EGP ${Number(budget).toLocaleString()}` : ""}
+                                {actualSpend ? ` · Spent EGP ${Number(actualSpend).toLocaleString()}` : ""}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailItem({
+                                    kind: "Programme / Event",
+                                    dbTitle: "Projects, Programmes and Events",
+                                    row: p,
+                                  })
+                                }
+                                className="mt-1 text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                              >
+                                {readField(p, "Project / Event Name") ||
+                                  "Untitled Event"}
+                              </button>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${pillColor(
+                                readField(p, "Priority") || "Medium"
+                              )}`}
+                            >
+                              {readField(p, "Priority") || "Medium"}
+                            </span>
+                          </div>
+                          {readField(p, "Description") ? (
+                            <p className="m-0 text-[13px] text-[var(--ds-text-muted)] line-clamp-2">
+                              {readField(p, "Description")}
+                            </p>
+                          ) : null}
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <select
+                                aria-label="Programme status"
+                                value={projStatus}
+                                disabled={busyId === p.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Projects, Programmes and Events",
+                                    p,
+                                    { Status: e.target.value },
+                                    "Programme status updated"
+                                  )
+                                }
+                                className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                  projStatus
+                                )}`}
+                              >
+                                <option value="Idea">Idea</option>
+                                <option value="Planning">Planning</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                              <select
+                                aria-label="Funding status"
+                                value={fundingStatus}
+                                disabled={busyId === p.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Projects, Programmes and Events",
+                                    p,
+                                    { "Funding Status": e.target.value },
+                                    "Funding status updated"
+                                  )
+                                }
+                                className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${
+                                  fundingStatus.toLowerCase().includes("unfunded")
+                                    ? "bg-[#fdd3cd] text-[#b01601]"
+                                    : "bg-[#d0f4d8] text-[#0f6220]"
+                                }`}
+                              >
+                                <option value="Confirmed Sponsorship">Confirmed Sponsorship</option>
+                                <option value="Self-Funded">Self-Funded</option>
+                                <option value="Unfunded — Needs Sponsor">Unfunded — Needs Sponsor</option>
+                              </select>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                              <button
+                                type="button"
+                                disabled={busyId === p.id}
+                                onClick={() => {
+                                  const spent = window.prompt(
+                                    "Actual expenditure (EGP, optional):",
+                                    actualSpend || ""
+                                  );
+                                  if (spent === null) return;
+                                  const outcomes = window.prompt(
+                                    "Post-event outcomes / attendance:",
+                                    readField(p, "Outcomes") || ""
+                                  );
+                                  if (outcomes === null) return;
+                                  const lessons = window.prompt(
+                                    "Lessons learned (optional):",
+                                    readField(p, "Lessons Learned") || ""
+                                  );
+                                  if (lessons === null) return;
+                                  void handleFieldChange(
+                                    "Projects, Programmes and Events",
+                                    p,
+                                    {
+                                      ...(spent.trim()
+                                        ? { "Actual Expenditure": Number(spent.trim()) }
+                                        : {}),
+                                      ...(outcomes.trim() ? { Outcomes: outcomes.trim() } : {}),
+                                      ...(lessons.trim()
+                                        ? { "Lessons Learned": lessons.trim() }
+                                        : {}),
+                                      Status: "Completed",
+                                    },
+                                    "Event outcomes & expenditure saved"
+                                  );
+                                }}
+                                className="font-medium text-[var(--ds-text-active)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                              >
+                                Log outcomes
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === p.id}
+                                onClick={async () => {
+                                  const mediaSchema =
+                                    bundle.schemasByTitle[
+                                      "Media, Announcements and Communications"
+                                    ];
+                                  if (!mediaSchema) {
+                                    showToast("Media queue schema not available");
+                                    return;
+                                  }
+                                  setBusyId(p.id);
+                                  try {
+                                    const name =
+                                      readField(p, "Project / Event Name") || "Union Event";
+                                    await createTypedRecord(workspaceId, mediaSchema, name, {
+                                      "Content Category": "Events",
+                                      "Approval Status": "Awaiting Approval",
+                                      "Production Stage": "Idea",
+                                      Platform: ["Website", "Instagram", "WhatsApp Channels"],
+                                      "Draft Date": {
+                                        start: new Date().toISOString().slice(0, 10),
+                                        end: null,
+                                      },
+                                      Content: readField(p, "Description") || "",
+                                    });
+                                    showToast("Announcement draft sent to PRO & Presidency");
+                                  } catch (err) {
+                                    showToast(
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Could not request announcement"
+                                    );
+                                  } finally {
+                                    setBusyId(null);
+                                  }
+                                }}
+                                className="font-medium text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                              >
+                                Request PRO promo
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </section>
+          ) : tab === "tryouts" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Sports Teams &amp; Athlete Tryouts
+              </h2>
+              <SportsTryoutsPanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "matches" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Tournament Fixtures &amp; Results
+              </h2>
+              <SportsMatchesPanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "academic_support" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                University Representatives &amp; Academic Intake
+              </h2>
+              <CampusRepsAndEscalationsPanel workspaceId={workspaceId} />
+            </section>
           ) : tab === "universities" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
@@ -937,6 +1462,77 @@ export function ExecutiveOfficeWorkspace({
                   <span>Add university</span>
                 </button>
               </div>
+
+              {/* Census Summary Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Mapped Institutions</div>
+                  <div className="mt-1 text-[22px] font-semibold tabular-nums">
+                    {universities.length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Verified Censuses</div>
+                  <div className="mt-1 text-[22px] font-semibold text-[#0f6220] tabular-nums">
+                    {
+                      universities.filter(
+                        (u) => readField(u, "Population Verification Status") === "Verified"
+                      ).length
+                    }
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Est. Nigerian Students</div>
+                  <div className="mt-1 text-[22px] font-semibold tabular-nums">
+                    {universities
+                      .reduce(
+                        (sum, u) =>
+                          sum + (Number(readField(u, "Estimated Nigerian Student Population")) || 0),
+                        0
+                      )
+                      .toLocaleString()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Search & Filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={univSearch}
+                  onChange={(e) => setUnivSearch(e.target.value)}
+                  placeholder="Search university or rep..."
+                  className="h-[36px] w-[210px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                />
+                <select
+                  aria-label="Filter universities by city"
+                  value={univCityFilter}
+                  onChange={(e) => setUnivCityFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All cities</option>
+                  {["Cairo", "Giza", "Alexandria", "Mansoura", "Tanta", "Zagazig", "Assiut", "Beni Suef", "Ismailia", "Other"].map(
+                    (c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    )
+                  )}
+                </select>
+                <select
+                  aria-label="Filter by verification status"
+                  value={univVerifyFilter}
+                  onChange={(e) => setUnivVerifyFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All verification statuses</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Partially Verified">Partially Verified</option>
+                  <option value="Unverified">Unverified</option>
+                  <option value="Needs Update">Needs Update</option>
+                </select>
+              </div>
+
               {universities.length === 0 ? (
                 <EmptyState
                   title="No universities added yet"
@@ -944,115 +1540,391 @@ export function ExecutiveOfficeWorkspace({
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {universities.map((u) => (
-                    <div
-                      key={u.id}
-                      className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
-                    >
-                      <div className="text-[12px] text-[var(--ds-text-active)] font-medium">
-                        {readField(u, "University Location") || "Egypt"} ·{" "}
-                        {readField(u, "University Type") || "University"}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDetailItem({
-                            kind: "University",
-                            dbTitle:
-                              "Egyptian Universities and Nigerian Student Representation",
-                            row: u,
-                          })
-                        }
-                        className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
-                      >
-                        {readField(u, "University Name") || "University"}
-                      </button>
-                      <div className="text-[12px] text-[var(--ds-text-muted)]">
-                        Rep:{" "}
-                        {readField(u, "Nigerian Student Representative") ||
-                          "Unassigned"}
-                        {readField(u, "Estimated Nigerian Student Population")
-                          ? ` · ~${readField(
-                              u,
-                              "Estimated Nigerian Student Population"
-                            )} students`
-                          : ""}
-                      </div>
-                    </div>
-                  ))}
+                  {universities
+                    .filter((u) => {
+                      const loc = readField(u, "University Location") || "Cairo";
+                      const ver = readField(u, "Population Verification Status") || "Unverified";
+                      if (univCityFilter !== "ALL" && loc !== univCityFilter) return false;
+                      if (univVerifyFilter !== "ALL" && ver !== univVerifyFilter) return false;
+                      const q = univSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        readField(u, "University Name").toLowerCase().includes(q) ||
+                        readField(u, "Nigerian Student Representative").toLowerCase().includes(q)
+                      );
+                    })
+                    .map((u) => {
+                      const verStatus =
+                        readField(u, "Population Verification Status") || "Unverified";
+                      const relStatus =
+                        readField(u, "Institutional Relationship Status") || "Not Initiated";
+                      return (
+                        <div
+                          key={u.id}
+                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
+                        >
+                          <div className="text-[12px] text-[var(--ds-text-active)] font-medium">
+                            {readField(u, "University Location") || "Egypt"} ·{" "}
+                            {readField(u, "University Type") || "University"}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailItem({
+                                kind: "University",
+                                dbTitle:
+                                  "Egyptian Universities and Nigerian Student Representation",
+                                row: u,
+                              })
+                            }
+                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                          >
+                            {readField(u, "University Name") || "University"}
+                          </button>
+                          <div className="text-[12px] text-[var(--ds-text-muted)]">
+                            Rep:{" "}
+                            {readField(u, "Nigerian Student Representative") ||
+                              "Unassigned"}
+                            {readField(u, "Estimated Nigerian Student Population")
+                              ? ` · ~${readField(
+                                  u,
+                                  "Estimated Nigerian Student Population"
+                                )} students`
+                              : ""}
+                          </div>
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-1.5">
+                            <select
+                              aria-label="Verification status"
+                              value={verStatus}
+                              disabled={busyId === u.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Egyptian Universities and Nigerian Student Representation",
+                                  u,
+                                  {
+                                    "Population Verification Status": e.target.value,
+                                    "Date Last Verified": {
+                                      start: new Date().toISOString().slice(0, 10),
+                                      end: null,
+                                    },
+                                  },
+                                  "Census verification updated"
+                                )
+                              }
+                              className={`h-[26px] px-2 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                verStatus
+                              )}`}
+                            >
+                              <option value="Unverified">Unverified</option>
+                              <option value="Partially Verified">Partially Verified</option>
+                              <option value="Verified">Verified</option>
+                              <option value="Needs Update">Needs Update</option>
+                            </select>
+                            <select
+                              aria-label="Relationship status"
+                              value={relStatus}
+                              disabled={busyId === u.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Egyptian Universities and Nigerian Student Representation",
+                                  u,
+                                  { "Institutional Relationship Status": e.target.value },
+                                  "Relationship status updated"
+                                )
+                              }
+                              className="h-[26px] px-2 rounded-full text-[11px] font-medium border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]"
+                            >
+                              <option value="Not Initiated">Not Initiated</option>
+                              <option value="Initial Outreach">Initial Outreach</option>
+                              <option value="Active Contact">Active Contact</option>
+                              <option value="Established Partnership">Established Partnership</option>
+                              <option value="Requires Follow-up">Requires Follow-up</option>
+                            </select>
+                            <button
+                              type="button"
+                              disabled={busyId === u.id}
+                              onClick={() => {
+                                const pop = window.prompt(
+                                  `Update estimated Nigerian student count for ${readField(u, "University Name")}:`,
+                                  readField(u, "Estimated Nigerian Student Population") || ""
+                                );
+                                if (pop === null) return;
+                                const rep = window.prompt(
+                                  "Update Nigerian Student Representative name:",
+                                  readField(u, "Nigerian Student Representative") || ""
+                                );
+                                if (rep === null) return;
+                                void handleFieldChange(
+                                  "Egyptian Universities and Nigerian Student Representation",
+                                  u,
+                                  {
+                                    "Estimated Nigerian Student Population": pop.trim()
+                                      ? Number(pop.trim())
+                                      : null,
+                                    "Nigerian Student Representative": rep.trim(),
+                                    "Date Last Verified": {
+                                      start: new Date().toISOString().slice(0, 10),
+                                      end: null,
+                                    },
+                                  },
+                                  "University census updated"
+                                );
+                              }}
+                              className="text-[11px] font-medium text-[var(--ds-text-active)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                            >
+                              Update census
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </section>
           ) : tab === "website" ? (
-            <ProPublishingStudio workspaceId={workspaceId} />
+            <ProPublishingStudio
+              workspaceId={workspaceId}
+              authorName={executiveName || "PRO"}
+            />
           ) : tab === "media" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
                 >
-                  Media &amp; Announcements Queue ({media.length})
+                  Media &amp; Production Pipeline ({media.length})
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setCreateKind("media")}
-                  className={getButtonClasses({
-                    variant: "primary",
-                    size: "md",
-                  })}
-                  style={{ borderRadius: "var(--ds-btn-radius)" }}
-                >
-                  <Plus size={15} />
-                  <span>Draft announcement</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter media by approval"
+                    value={mediaApprovalFilter}
+                    onChange={(e) => setMediaApprovalFilter(e.target.value)}
+                    className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  >
+                    <option value="ALL">All approvals</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Awaiting Approval">Awaiting Approval</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Revision Requested">Revision Requested</option>
+                  </select>
+                  <select
+                    aria-label="Filter media by production stage"
+                    value={mediaStageFilter}
+                    onChange={(e) => setMediaStageFilter(e.target.value)}
+                    className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  >
+                    <option value="ALL">All stages</option>
+                    <option value="Idea">Idea</option>
+                    <option value="Filming">Filming</option>
+                    <option value="Editing">Editing</option>
+                    <option value="Ready">Ready</option>
+                    <option value="Posted">Posted</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setCreateKind("media")}
+                    className={getButtonClasses({
+                      variant: "primary",
+                      size: "md",
+                    })}
+                    style={{ borderRadius: "var(--ds-btn-radius)" }}
+                  >
+                    <Plus size={15} />
+                    <span>Draft announcement</span>
+                  </button>
+                </div>
               </div>
               {media.length === 0 ? (
                 <EmptyState
                   title="No announcement drafts"
-                  description="Draft an official announcement or update for Presidential approval."
+                  description="Draft an official announcement, video reel, or update for Presidential review and multi-platform posting."
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {media.map((m) => (
-                    <div
-                      key={m.id}
-                      className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDetailItem({
-                              kind: "Announcement",
-                              dbTitle:
-                                "Media, Announcements and Communications",
-                              row: m,
-                            })
-                          }
-                          className="text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                  {media
+                    .filter((m) => {
+                      const ap = readField(m, "Approval Status") || "Draft";
+                      const stg = readField(m, "Production Stage") || "Idea";
+                      if (mediaApprovalFilter !== "ALL" && ap !== mediaApprovalFilter) {
+                        return false;
+                      }
+                      if (mediaStageFilter !== "ALL" && stg !== mediaStageFilter) {
+                        return false;
+                      }
+                      return true;
+                    })
+                    .map((m) => {
+                      const approval = readField(m, "Approval Status") || "Draft";
+                      const stage = readField(m, "Production Stage") || "Idea";
+                      const pubStatus = readField(m, "Status") || "Idea";
+                      const platforms = readField(m, "Platform");
+                      const execTagged = Boolean(m.values["Executives Tagged"]);
+                      const privacyOk = Boolean(m.values["Female-Event Privacy Verified"]);
+                      const pubUrl = readField(m, "Published URL");
+                      return (
+                        <div
+                          key={m.id}
+                          className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-3"
                         >
-                          {readField(m, "Content Title") || "Untitled"}
-                        </button>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                            readField(m, "Approval Status") || "Draft"
-                          )}`}
-                        >
-                          {readField(m, "Approval Status") || "Draft"}
-                        </span>
-                      </div>
-                      <div className="text-[12px] text-[var(--ds-text-muted)]">
-                        {readField(m, "Content Category") || "Announcement"}
-                      </div>
-                    </div>
-                  ))}
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[12px] text-[var(--ds-text-muted)]">
+                                {readField(m, "Content Category") || "Announcement"}
+                                {platforms ? ` · ${platforms}` : ""}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailItem({
+                                    kind: "Announcement",
+                                    dbTitle: "Media, Announcements and Communications",
+                                    row: m,
+                                  })
+                                }
+                                className="mt-1 text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                              >
+                                {readField(m, "Content Title") || "Untitled"}
+                              </button>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${pillColor(
+                                approval
+                              )}`}
+                            >
+                              {approval}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--ds-text-secondary)]">
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={execTagged}
+                                disabled={busyId === m.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Media, Announcements and Communications",
+                                    m,
+                                    { "Executives Tagged": e.target.checked },
+                                    "Updated tagging check"
+                                  )
+                                }
+                              />
+                              <span>Execs tagged</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={privacyOk}
+                                disabled={busyId === m.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Media, Announcements and Communications",
+                                    m,
+                                    { "Female-Event Privacy Verified": e.target.checked },
+                                    "Updated privacy verification"
+                                  )
+                                }
+                              />
+                              <span>Female-event privacy OK</span>
+                            </label>
+                          </div>
+
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <select
+                                aria-label="Production stage"
+                                value={stage}
+                                disabled={busyId === m.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Media, Announcements and Communications",
+                                    m,
+                                    { "Production Stage": e.target.value },
+                                    "Production stage updated"
+                                  )
+                                }
+                                className="h-[28px] px-2.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[11px] font-medium"
+                              >
+                                <option value="Idea">Stage: Idea</option>
+                                <option value="Filming">Stage: Filming</option>
+                                <option value="Editing">Stage: Editing</option>
+                                <option value="Ready">Stage: Ready</option>
+                                <option value="Posted">Stage: Posted</option>
+                              </select>
+                              <select
+                                aria-label="Media status"
+                                value={pubStatus}
+                                disabled={busyId === m.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Media, Announcements and Communications",
+                                    m,
+                                    { Status: e.target.value },
+                                    "Status updated"
+                                  )
+                                }
+                                className={`h-[28px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                  pubStatus
+                                )}`}
+                              >
+                                <option value="Idea">Idea</option>
+                                <option value="Drafting">Drafting</option>
+                                <option value="Published">Published</option>
+                              </select>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={busyId === m.id}
+                                onClick={() => {
+                                  const nextUrl = window.prompt(
+                                    "Enter published post URL (Instagram, YouTube, TikTok, etc.):",
+                                    pubUrl
+                                  );
+                                  if (nextUrl === null) return;
+                                  void handleFieldChange(
+                                    "Media, Announcements and Communications",
+                                    m,
+                                    { "Published URL": nextUrl.trim() },
+                                    "Published URL saved"
+                                  );
+                                }}
+                                className={getButtonClasses({
+                                  variant: "outline",
+                                  size: "sm",
+                                })}
+                                style={{ borderRadius: "var(--ds-btn-radius)" }}
+                              >
+                                {pubUrl ? "Edit URL" : "Set URL"}
+                              </button>
+                              {approval === "Approved" && pubStatus !== "Published" ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === m.id}
+                                  onClick={() => void handlePublishMediaToWebsite(m)}
+                                  className={getButtonClasses({
+                                    variant: "primary",
+                                    size: "sm",
+                                  })}
+                                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                                >
+                                  Publish to website
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </section>
           ) : tab === "budget" ? (
             <section className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
                   <div className="text-[13px] text-[var(--ds-text-muted)]">
                     Total Income
@@ -1078,6 +1950,17 @@ export function ExecutiveOfficeWorkspace({
                     {(
                       financeTotals.income - financeTotals.spent
                     ).toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[13px] text-[var(--ds-text-muted)]">
+                    Donation Pledges
+                  </div>
+                  <div className="mt-1.5 text-[24px] font-medium text-[var(--ds-text-primary)] tabular-nums">
+                    EGP {bundle.pledgesSummary.totalEgp.toLocaleString()}
+                  </div>
+                  <div className="mt-1 text-[12px] text-[var(--ds-text-muted)]">
+                    {bundle.pledgesSummary.count} pledge{bundle.pledgesSummary.count === 1 ? "" : "s"} ({bundle.pledgesSummary.pendingCount} pending)
                   </div>
                 </div>
               </div>
@@ -1129,7 +2012,7 @@ export function ExecutiveOfficeWorkspace({
             </section>
           ) : tab === "ledger" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
@@ -1149,6 +2032,36 @@ export function ExecutiveOfficeWorkspace({
                   <span>Record transaction</span>
                 </button>
               </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={txSearch}
+                  onChange={(e) => setTxSearch(e.target.value)}
+                  placeholder="Search description or category..."
+                  className="h-[36px] w-[210px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                />
+                <select
+                  aria-label="Filter by income or expenditure"
+                  value={txKindFilter}
+                  onChange={(e) => setTxKindFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">Income &amp; Expenses</option>
+                  <option value="Income">Income only</option>
+                  <option value="Expenditure">Expenditure only</option>
+                </select>
+                <select
+                  aria-label="Filter by verification status"
+                  value={txVerifyFilter}
+                  onChange={(e) => setTxVerifyFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All verification</option>
+                  <option value="Awaiting Verification">Awaiting Verification</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Flagged">Flagged</option>
+                </select>
+              </div>
               {transactions.length === 0 ? (
                 <EmptyState
                   title="No transactions recorded"
@@ -1156,52 +2069,95 @@ export function ExecutiveOfficeWorkspace({
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {transactions.map((tx) => {
-                    const kind = readField(tx, "Income / Expenditure") || "Item";
-                    const amt = readField(tx, "Amount") || "0";
-                    const cur = readField(tx, "Currency") || "EGP";
-                    return (
-                      <div
-                        key={tx.id}
-                        className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] flex items-start justify-between gap-3"
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <div className="text-[12px] text-[var(--ds-text-muted)]">
-                            {readField(tx, "Category") || "General"}{" "}
-                            {readField(tx, "Date")
-                              ? `· ${readField(tx, "Date")}`
-                              : ""}
+                  {transactions
+                    .filter((tx) => {
+                      const k = readField(tx, "Income / Expenditure") || "Expenditure";
+                      const v = readField(tx, "Verification Status") || "Awaiting Verification";
+                      if (txKindFilter !== "ALL" && k !== txKindFilter) return false;
+                      if (txVerifyFilter !== "ALL" && v !== txVerifyFilter) return false;
+                      const q = txSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        readField(tx, "Transaction Description").toLowerCase().includes(q) ||
+                        readField(tx, "Category").toLowerCase().includes(q)
+                      );
+                    })
+                    .map((tx) => {
+                      const kind = readField(tx, "Income / Expenditure") || "Item";
+                      const amt = readField(tx, "Amount") || "0";
+                      const cur = readField(tx, "Currency") || "EGP";
+                      const ver = readField(tx, "Verification Status") || "Awaiting Verification";
+                      const method = readField(tx, "Payment Method");
+                      const txT = readField(tx, "Transaction Type");
+                      return (
+                        <div
+                          key={tx.id}
+                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 space-y-1">
+                              <div className="text-[12px] text-[var(--ds-text-muted)]">
+                                {readField(tx, "Category") || "General"}
+                                {txT ? ` · ${txT}` : ""}
+                                {method ? ` · ${method}` : ""}
+                                {readField(tx, "Date") ? ` · ${readField(tx, "Date")}` : ""}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDetailItem({
+                                    kind: "Transaction",
+                                    dbTitle: "Finance and Budget Records",
+                                    row: tx,
+                                  })
+                                }
+                                className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                              >
+                                {readField(tx, "Transaction Description") ||
+                                  "Transaction"}
+                              </button>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-[15px] font-medium tabular-nums">
+                                {cur} {Number(amt).toLocaleString()}
+                              </div>
+                              <span
+                                className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
+                                  kind
+                                )}`}
+                              >
+                                {kind}
+                              </span>
+                            </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDetailItem({
-                                kind: "Transaction",
-                                dbTitle: "Finance and Budget Records",
-                                row: tx,
-                              })
-                            }
-                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
-                          >
-                            {readField(tx, "Transaction Description") ||
-                              "Transaction"}
-                          </button>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-[15px] font-medium tabular-nums">
-                            {cur} {Number(amt).toLocaleString()}
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-[var(--ds-text-muted)]">
+                              Receipt Verification
+                            </span>
+                            <select
+                              aria-label="Update transaction verification"
+                              value={ver}
+                              disabled={busyId === tx.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Finance and Budget Records",
+                                  tx,
+                                  { "Verification Status": e.target.value },
+                                  `Transaction marked ${e.target.value}`
+                                )
+                              }
+                              className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                ver
+                              )}`}
+                            >
+                              <option value="Awaiting Verification">Awaiting Verification</option>
+                              <option value="Verified">Verified</option>
+                              <option value="Flagged">Flagged</option>
+                            </select>
                           </div>
-                          <span
-                            className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                              kind
-                            )}`}
-                          >
-                            {kind}
-                          </span>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               )}
             </section>
@@ -1209,12 +2165,12 @@ export function ExecutiveOfficeWorkspace({
             <DonationPledgesPanel workspaceId={workspaceId} />
           ) : tab === "contacts" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
                 >
-                  Partner &amp; Institutional Contacts ({contacts.length})
+                  Partner &amp; Institutional Outreach ({contacts.length})
                 </h2>
                 <button
                   type="button"
@@ -1229,54 +2185,263 @@ export function ExecutiveOfficeWorkspace({
                   <span>Add contact</span>
                 </button>
               </div>
+
+              {/* Outreach Summary Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Total Partners</div>
+                  <div className="mt-1 text-[20px] font-semibold tabular-nums">
+                    {contacts.length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Active</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#0f6220] tabular-nums">
+                    {contacts.filter((c) => readField(c, "Relationship Status") === "Active").length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Follow-ups Due</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#a16c00] tabular-nums">
+                    {
+                      contacts.filter((c) => {
+                        const st = readField(c, "Relationship Status");
+                        const nextDue = readField(c, "Next Follow-up Date").slice(0, 10);
+                        const today = new Date().toISOString().slice(0, 10);
+                        return st === "Follow-up Required" || (nextDue && nextDue <= today);
+                      }).length
+                    }
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">July Conference / Diplomatic</div>
+                  <div className="mt-1 text-[20px] font-semibold tabular-nums">
+                    {
+                      contacts.filter((c) => {
+                        const tr = readField(c, "Outreach Track");
+                        return tr && tr !== "General Partner";
+                      }).length
+                    }
+                  </div>
+                </div>
+              </div>
+
+              {/* Search & Outreach Filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  placeholder="Search org or contact..."
+                  className="h-[36px] w-[195px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                />
+                <select
+                  aria-label="Filter by organisation type"
+                  value={contactTypeFilter}
+                  onChange={(e) => setContactTypeFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All types</option>
+                  {[
+                    "Nigerian Diplomatic Representation",
+                    "Egyptian Universities",
+                    "African Student Associations",
+                    "Educational Organisations",
+                    "Government Institutions",
+                    "NGOs",
+                    "Businesses",
+                    "Other Relevant Organisations",
+                  ].map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter by outreach track"
+                  value={contactTrackFilter}
+                  onChange={(e) => setContactTrackFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All tracks</option>
+                  <option value="General Partner">General Partner</option>
+                  <option value="Embassy & Consular Visitation">Embassy &amp; Consular Visitation</option>
+                  <option value="Al-Azhar Visitation">Al-Azhar Visitation</option>
+                  <option value="Residency Queue Proposal">Residency Queue Proposal</option>
+                  <option value="July AI Conference Outreach">July AI Conference Outreach</option>
+                </select>
+                <select
+                  aria-label="Filter by relationship status"
+                  value={contactStatusFilter}
+                  onChange={(e) => setContactStatusFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Prospective">Prospective</option>
+                  <option value="Follow-up Required">Follow-up Required</option>
+                  <option value="Dormant">Dormant</option>
+                </select>
+              </div>
+
               {contacts.length === 0 ? (
                 <EmptyState
                   title="No partner contacts yet"
-                  description="Keep Nigerian embassy, university, and NGO contacts organized in one place."
+                  description="Keep Nigerian embassy, Al-Azhar, ministry, conference speaker, and NGO contacts organized in one place."
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {contacts.map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[12px] text-[var(--ds-text-muted)] truncate">
-                          {readField(c, "Organisation Type") || "Partner"}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                            readField(c, "Relationship Status") || "Active"
-                          )}`}
+                  {contacts
+                    .filter((c) => {
+                      const type = readField(c, "Organisation Type") || "";
+                      const track = readField(c, "Outreach Track") || "General Partner";
+                      const st = readField(c, "Relationship Status") || "Active";
+                      if (contactTypeFilter !== "ALL" && type !== contactTypeFilter) return false;
+                      if (contactTrackFilter !== "ALL" && track !== contactTrackFilter) return false;
+                      if (contactStatusFilter !== "ALL" && st !== contactStatusFilter) return false;
+                      const q = contactSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        readField(c, "Organisation Name").toLowerCase().includes(q) ||
+                        readField(c, "Contact Person").toLowerCase().includes(q)
+                      );
+                    })
+                    .map((c) => {
+                      const relStatus = readField(c, "Relationship Status") || "Active";
+                      const stage = readField(c, "Outreach Stage") || "Identified";
+                      const track = readField(c, "Outreach Track") || "General Partner";
+                      const nextFollowUp = readField(c, "Next Follow-up Date").slice(0, 10);
+                      const todayIso = new Date().toISOString().slice(0, 10);
+                      const isDue = Boolean(nextFollowUp && nextFollowUp <= todayIso);
+                      return (
+                        <div
+                          key={c.id}
+                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
                         >
-                          {readField(c, "Relationship Status") || "Active"}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDetailItem({
-                            kind: "Partner Contact",
-                            dbTitle: "Institutional Relations and Contacts",
-                            row: c,
-                          })
-                        }
-                        className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
-                      >
-                        {readField(c, "Organisation Name") || "Organisation"}
-                      </button>
-                      <div className="text-[12px] text-[var(--ds-text-muted)]">
-                        {readField(c, "Contact Person") || "No contact person"}
-                      </div>
-                    </div>
-                  ))}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-[var(--ds-text-active)] font-medium truncate">
+                              {track}
+                            </span>
+                            <span className="text-[11px] text-[var(--ds-text-muted)] truncate">
+                              {readField(c, "Organisation Type") || "Partner"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailItem({
+                                kind: "Partner Contact",
+                                dbTitle: "Institutional Relations and Contacts",
+                                row: c,
+                              })
+                            }
+                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                          >
+                            {readField(c, "Organisation Name") || "Organisation"}
+                          </button>
+                          <div className="text-[12px] text-[var(--ds-text-muted)] space-y-0.5">
+                            <div>
+                              {readField(c, "Contact Person") || "No contact person"}
+                              {readField(c, "Official Position")
+                                ? ` · ${readField(c, "Official Position")}`
+                                : ""}
+                            </div>
+                            {nextFollowUp ? (
+                              <div className={isDue ? "text-[#b01601] font-medium" : ""}>
+                                Next follow-up: {nextFollowUp} {isDue ? "(Due)" : ""}
+                              </div>
+                            ) : null}
+                          </div>
+
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-1.5">
+                            <select
+                              aria-label="Relationship status"
+                              value={relStatus}
+                              disabled={busyId === c.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Institutional Relations and Contacts",
+                                  c,
+                                  { "Relationship Status": e.target.value },
+                                  "Relationship status updated"
+                                )
+                              }
+                              className={`h-[26px] px-2 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                relStatus
+                              )}`}
+                            >
+                              <option value="Active">Active</option>
+                              <option value="Prospective">Prospective</option>
+                              <option value="Follow-up Required">Follow-up Required</option>
+                              <option value="Dormant">Dormant</option>
+                            </select>
+                            <select
+                              aria-label="Outreach stage"
+                              value={stage}
+                              disabled={busyId === c.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Institutional Relations and Contacts",
+                                  c,
+                                  { "Outreach Stage": e.target.value },
+                                  "Outreach stage updated"
+                                )
+                              }
+                              className="h-[26px] px-2 rounded-full text-[11px] font-medium border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]"
+                            >
+                              <option value="Identified">Identified</option>
+                              <option value="Initial Letter Sent">Letter Sent</option>
+                              <option value="Follow-up Scheduled">Follow-up</option>
+                              <option value="Meeting Confirmed">Meeting Confirmed</option>
+                              <option value="Active Partnership / Confirmed">Confirmed</option>
+                              <option value="Completed">Completed</option>
+                            </select>
+                            <button
+                              type="button"
+                              disabled={busyId === c.id}
+                              onClick={() => {
+                                const note = window.prompt(
+                                  `Log correspondence / follow-up for ${readField(c, "Organisation Name")}:`,
+                                  ""
+                                );
+                                if (note === null) return;
+                                const nextDate = window.prompt(
+                                  "Next follow-up date (YYYY-MM-DD, optional):",
+                                  nextFollowUp
+                                );
+                                if (nextDate === null) return;
+                                const prevCorr = readField(c, "Related Correspondence");
+                                const stamp = new Date().toISOString().slice(0, 10);
+                                const updatedCorr = note.trim()
+                                  ? `${stamp}: ${note.trim()}${prevCorr ? `\n${prevCorr}` : ""}`
+                                  : prevCorr;
+                                void handleFieldChange(
+                                  "Institutional Relations and Contacts",
+                                  c,
+                                  {
+                                    "Last Contact Date": { start: stamp, end: null },
+                                    ...(nextDate.trim()
+                                      ? { "Next Follow-up Date": { start: nextDate.trim(), end: null } }
+                                      : {}),
+                                    ...(updatedCorr ? { "Related Correspondence": updatedCorr } : {}),
+                                  },
+                                  "Follow-up logged"
+                                );
+                              }}
+                              className="text-[11px] font-medium text-[var(--ds-text-active)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                            >
+                              Log follow-up
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </section>
           ) : tab === "cases" ? (
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
                   style={{ fontFamily: "var(--ds-font-display)" }}
@@ -1296,6 +2461,79 @@ export function ExecutiveOfficeWorkspace({
                   <span>New case</span>
                 </button>
               </div>
+
+              {/* Support Summary Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Total Cases</div>
+                  <div className="mt-1 text-[20px] font-semibold tabular-nums">
+                    {supportCases.length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Open Cases</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#a16c00] tabular-nums">
+                    {supportCases.filter(isOpenSupportCaseRow).length}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Urgent / High</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#b01601] tabular-nums">
+                    {
+                      supportCases.filter((sc) => {
+                        const pr = readField(sc, "Priority");
+                        return isOpenSupportCaseRow(sc) && (pr === "Urgent" || pr === "High");
+                      }).length
+                    }
+                  </div>
+                </div>
+                <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+                  <div className="text-[12px] text-[var(--ds-text-muted)]">Resolved</div>
+                  <div className="mt-1 text-[20px] font-semibold text-[#0f6220] tabular-nums">
+                    {supportCases.filter((sc) => !isOpenSupportCaseRow(sc)).length}
+                  </div>
+                </div>
+              </div>
+
+              {/* Search & Case Filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={caseSearch}
+                  onChange={(e) => setCaseSearch(e.target.value)}
+                  placeholder="Search case or summary..."
+                  className="h-[36px] w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                />
+                <select
+                  aria-label="Filter cases by status"
+                  value={caseStatusFilter}
+                  onChange={(e) => setCaseStatusFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="OPEN">Open cases only</option>
+                  <option value="Received">Received</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="Awaiting External Response">Awaiting External Response</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+                <select
+                  aria-label="Filter cases by priority"
+                  value={casePriorityFilter}
+                  onChange={(e) => setCasePriorityFilter(e.target.value)}
+                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                >
+                  <option value="ALL">All priorities</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+
               {supportCases.length === 0 ? (
                 <EmptyState
                   title="No support cases open"
@@ -1303,55 +2541,141 @@ export function ExecutiveOfficeWorkspace({
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {supportCases.map((sc) => {
-                    const st = readField(sc, "Status") || "Received";
-                    const prio = readField(sc, "Priority") || "Medium";
-                    return (
-                      <div
-                        key={sc.id}
-                        className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[12px] text-[var(--ds-text-muted)]">
-                            {readField(sc, "Enquiry Category") || "Support"}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                              prio
-                            )}`}
-                          >
-                            {prio}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDetailItem({
-                              kind: "Support Case",
-                              dbTitle: "Student Enquiries and Support Cases",
-                              row: sc,
-                            })
-                          }
-                          className="text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                  {supportCases
+                    .filter((sc) => {
+                      const st = readField(sc, "Status") || "Received";
+                      const prio = readField(sc, "Priority") || "Medium";
+                      if (caseStatusFilter === "OPEN" && !isOpenSupportCaseRow(sc)) return false;
+                      if (
+                        caseStatusFilter !== "ALL" &&
+                        caseStatusFilter !== "OPEN" &&
+                        st !== caseStatusFilter
+                      ) {
+                        return false;
+                      }
+                      if (casePriorityFilter !== "ALL" && prio !== casePriorityFilter) return false;
+                      const q = caseSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        readField(sc, "Case Reference").toLowerCase().includes(q) ||
+                        readField(sc, "Description").toLowerCase().includes(q)
+                      );
+                    })
+                    .map((sc) => {
+                      const st = readField(sc, "Status") || "Received";
+                      const prio = readField(sc, "Priority") || "Medium";
+                      const nextFollowUp = readField(sc, "Next Follow-up Date").slice(0, 10);
+                      const todayIso = new Date().toISOString().slice(0, 10);
+                      const isDue = Boolean(
+                        isOpenSupportCaseRow(sc) && nextFollowUp && nextFollowUp <= todayIso
+                      );
+                      return (
+                        <div
+                          key={sc.id}
+                          className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
                         >
-                          {readField(sc, "Case Reference") || "Student Case"}
-                        </button>
-                        <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex items-center justify-between">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                              st
-                            )}`}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[12px] text-[var(--ds-text-muted)]">
+                              {readField(sc, "Enquiry Category") || "Support"} ·{" "}
+                              {readField(sc, "Confidentiality Level") || "Restricted"}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
+                                prio
+                              )}`}
+                            >
+                              {prio}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailItem({
+                                kind: "Support Case",
+                                dbTitle: "Student Enquiries and Support Cases",
+                                row: sc,
+                              })
+                            }
+                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
                           >
-                            {st}
-                          </span>
-                          <span className="text-[12px] text-[var(--ds-text-muted)]">
-                            {readField(sc, "Confidentiality Level") ||
-                              "Restricted"}
-                          </span>
+                            {readField(sc, "Case Reference") || "Student Case"}
+                          </button>
+                          {readField(sc, "Description") ? (
+                            <p className="m-0 text-[13px] text-[var(--ds-text-muted)] line-clamp-2">
+                              {readField(sc, "Description")}
+                            </p>
+                          ) : null}
+                          {nextFollowUp ? (
+                            <div
+                              className={`text-[12px] ${
+                                isDue ? "text-[#b01601] font-medium" : "text-[var(--ds-text-muted)]"
+                              }`}
+                            >
+                              Next follow-up: {nextFollowUp} {isDue ? "(Due)" : ""}
+                            </div>
+                          ) : null}
+                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                            <select
+                              aria-label="Update case status"
+                              value={st}
+                              disabled={busyId === sc.id}
+                              onChange={(e) =>
+                                void handleFieldChange(
+                                  "Student Enquiries and Support Cases",
+                                  sc,
+                                  { Status: e.target.value },
+                                  "Case status updated"
+                                )
+                              }
+                              className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                st
+                              )}`}
+                            >
+                              <option value="Received">Received</option>
+                              <option value="Under Review">Under Review</option>
+                              <option value="Assigned">Assigned</option>
+                              <option value="Awaiting External Response">Awaiting External Response</option>
+                              <option value="In Progress">In Progress</option>
+                              <option value="Resolved">Resolved</option>
+                              <option value="Closed">Closed</option>
+                            </select>
+                            {isOpenSupportCaseRow(sc) ? (
+                              <button
+                                type="button"
+                                disabled={busyId === sc.id}
+                                onClick={() => {
+                                  const summary = window.prompt(
+                                    `Enter resolution summary for "${readField(sc, "Case Reference") || "Case"}":`,
+                                    readField(sc, "Resolution Summary") || ""
+                                  );
+                                  if (summary === null) return;
+                                  void handleFieldChange(
+                                    "Student Enquiries and Support Cases",
+                                    sc,
+                                    {
+                                      "Resolution Summary": summary.trim(),
+                                      Status: "Resolved",
+                                      "Date Resolved": {
+                                        start: new Date().toISOString().slice(0, 10),
+                                        end: null,
+                                      },
+                                    },
+                                    "Case marked resolved"
+                                  );
+                                }}
+                                className={getButtonClasses({
+                                  variant: "outline",
+                                  size: "sm",
+                                })}
+                                style={{ borderRadius: "var(--ds-btn-radius)" }}
+                              >
+                                Log resolution
+                              </button>
+                            ) : null}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               )}
             </section>
@@ -1416,8 +2740,31 @@ export function ExecutiveOfficeWorkspace({
                         >
                           {readField(cap, "Capture Title") || "Untitled Note"}
                         </button>
-                        {st !== "Processed" ? (
-                          <div className="pt-2 border-t border-[var(--ds-border-hairline)]">
+                        {readField(cap, "Raw Information") ? (
+                          <p className="m-0 text-[13px] text-[var(--ds-text-muted)] line-clamp-2">
+                            {readField(cap, "Raw Information")}
+                          </p>
+                        ) : null}
+                        <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAssignPrefill({
+                                title: readField(cap, "Capture Title") || "",
+                                notes: readField(cap, "Raw Information") || "",
+                              });
+                              setAssignOpen(true);
+                            }}
+                            className={getButtonClasses({
+                              variant: "primary",
+                              size: "sm",
+                            })}
+                            style={{ borderRadius: "var(--ds-btn-radius)" }}
+                          >
+                            <ClipboardCheck size={13} />
+                            <span>Convert to task</span>
+                          </button>
+                          {st !== "Processed" ? (
                             <button
                               type="button"
                               onClick={() =>
@@ -1436,13 +2783,76 @@ export function ExecutiveOfficeWorkspace({
                             >
                               Mark processed
                             </button>
-                          </div>
-                        ) : null}
+                          ) : null}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               )}
+            </section>
+          ) : tab === "operations" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Secretariat Daily Operations & Inventory
+              </h2>
+              <SecretariatOpsPanel
+                workspaceId={workspaceId}
+                executiveName={executiveName}
+              />
+            </section>
+          ) : tab === "id_cards" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Student Identity Card Applications &amp; InstaPay Proofs
+              </h2>
+              <IdCardManagementPanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "rentals" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Secretariat Hall Rentals &amp; Monthly Quota Tracker
+              </h2>
+              <SecretariatRentalsPanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "portals" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Business Directory (100 EGP/mo) &amp; Freelancing Hub Moderation
+              </h2>
+              <DirectoryAndFreelancePanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "debts" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Inherited Union Debt Ledger
+              </h2>
+              <InheritedDebtPanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "intake" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                Student Feedback & Escalation Intake
+              </h2>
+              <SupportIntakeQueuePanel workspaceId={workspaceId} />
             </section>
           ) : tab === "handover" ? (
             <section className="space-y-4">
@@ -1473,30 +2883,59 @@ export function ExecutiveOfficeWorkspace({
                 />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {handover.map((h) => (
-                    <div
-                      key={h.id}
-                      className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDetailItem({
-                            kind: "Handover Record",
-                            dbTitle: "Handover Register",
-                            row: h,
-                          })
-                        }
-                        className="text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                  {handover.map((h) => {
+                    const transferStatus =
+                      readField(h, "Account and Access Transfer Status") || "In Progress";
+                    return (
+                      <div
+                        key={h.id}
+                        className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
                       >
-                        {readField(h, "Handover Record") || "Handover"}
-                      </button>
-                      <div className="text-[12px] text-[var(--ds-text-muted)]">
-                        {readField(h, "Outgoing Executive") || "Outgoing"} →{" "}
-                        {readField(h, "Incoming Executive") || "Incoming"}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDetailItem({
+                              kind: "Handover Record",
+                              dbTitle: "Handover Register",
+                              row: h,
+                            })
+                          }
+                          className="text-left bg-transparent border-0 p-0 cursor-pointer text-[16px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                        >
+                          {readField(h, "Handover Record") || "Handover"}
+                        </button>
+                        <div className="text-[12px] text-[var(--ds-text-muted)]">
+                          {readField(h, "Outgoing Executive") || "Outgoing"} →{" "}
+                          {readField(h, "Incoming Executive") || "Incoming"}
+                        </div>
+                        <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex items-center justify-between gap-2">
+                          <select
+                            aria-label="Handover transfer status"
+                            value={transferStatus}
+                            disabled={busyId === h.id}
+                            onChange={(e) =>
+                              void handleFieldChange(
+                                "Handover Register",
+                                h,
+                                { "Account and Access Transfer Status": e.target.value },
+                                "Handover status updated"
+                              )
+                            }
+                            className={`h-[28px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                              transferStatus
+                            )}`}
+                          >
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Verified">Verified</option>
+                          </select>
+                          <span className="text-[11px] text-[var(--ds-text-muted)]">
+                            {readField(h, "Handover Date") || ""}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -1543,53 +2982,142 @@ export function ExecutiveOfficeWorkspace({
                         : "grid grid-cols-1 md:grid-cols-2 gap-4"
                     }
                   >
-                    {meetings.map((m) => (
-                      <div
-                        key={m.id}
-                        className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[12px]">
-                          <span className="font-medium text-[var(--ds-text-active)]">
-                            {readField(m, "Meeting Type") || "Meeting"}
-                          </span>
-                          <span className="text-[var(--ds-text-muted)] tabular-nums">
-                            {readField(m, "Meeting Date") || "Date TBD"}
-                            {readField(m, "Start Time")
-                              ? ` · ${readField(m, "Start Time")}`
-                              : ""}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDetailItem({
-                              kind: "Meeting",
-                              dbTitle: "Meetings and Minutes",
-                              row: m,
-                            })
-                          }
-                          className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                    {meetings.map((m) => {
+                      const mtgStatus = readField(m, "Approval Status") || "Draft";
+                      return (
+                        <div
+                          key={m.id}
+                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2"
                         >
-                          {readField(m, "Meeting Title") || "Meeting"}
-                        </button>
-                        {readField(m, "Location / Meeting Link") ? (
-                          <div className="text-[12px] text-[var(--ds-text-muted)]">
-                            {readField(m, "Location / Meeting Link")}
+                          <div className="flex items-center justify-between gap-2 text-[12px]">
+                            <span className="font-medium text-[var(--ds-text-active)]">
+                              {readField(m, "Meeting Type") || "Meeting"}
+                            </span>
+                            <span className="text-[var(--ds-text-muted)] tabular-nums">
+                              {readField(m, "Meeting Date") || "Date TBD"}
+                              {readField(m, "Start Time")
+                                ? ` · ${readField(m, "Start Time")}`
+                                : ""}
+                            </span>
                           </div>
-                        ) : null}
-                      </div>
-                    ))}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailItem({
+                                kind: "Meeting",
+                                dbTitle: "Meetings and Minutes",
+                                row: m,
+                              })
+                            }
+                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                          >
+                            {readField(m, "Meeting Title") || "Meeting"}
+                          </button>
+                          {readField(m, "Location / Meeting Link") ? (
+                            <div className="text-[12px] text-[var(--ds-text-muted)]">
+                              {readField(m, "Location / Meeting Link")}
+                            </div>
+                          ) : null}
+                          {roleKey === "education" ||
+                  roleKey === "international" ||
+                  roleKey === "social" ||
+                  roleKey === "sports" ||
+                  roleKey === "finance" ? (
+                    <select
+                      aria-label="Filter tasks by committee"
+                      value={taskCommitteeFilter}
+                      onChange={(e) => setTaskCommitteeFilter(e.target.value)}
+                      className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                    >
+                      <option value="ALL">All committees</option>
+                      {NSUE_COMMITTEES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                  {roleKey === "general_secretary" ? (
+                            <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                              <select
+                                aria-label="Meeting approval status"
+                                value={mtgStatus}
+                                disabled={busyId === m.id}
+                                onChange={(e) =>
+                                  void handleFieldChange(
+                                    "Meetings and Minutes",
+                                    m,
+                                    { "Approval Status": e.target.value },
+                                    "Meeting status updated"
+                                  )
+                                }
+                                className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
+                                  mtgStatus
+                                )}`}
+                              >
+                                <option value="Draft">Draft</option>
+                                <option value="Awaiting Approval">Awaiting Approval</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const existing = readField(m, "Discussion Summary") || "";
+                                  const next = window.prompt(
+                                    `Record minutes / discussion summary for "${readField(m, "Meeting Title") || "Meeting"}":`,
+                                    existing
+                                  );
+                                  if (next === null) return;
+                                  void handleFieldChange(
+                                    "Meetings and Minutes",
+                                    m,
+                                    {
+                                      "Discussion Summary": next.trim(),
+                                      "Approval Status": "Awaiting Approval",
+                                    },
+                                    "Minutes saved"
+                                  );
+                                }}
+                                className={getButtonClasses({
+                                  variant: "outline",
+                                  size: "sm",
+                                })}
+                                style={{ borderRadius: "var(--ds-btn-radius)" }}
+                              >
+                                Record minutes
+                              </button>
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
               {roleKey === "general_secretary" ? (
                 <div className="space-y-3">
-                  <h2
-                    className="m-0 text-[20px] font-medium"
-                    style={{ fontFamily: "var(--ds-font-display)" }}
-                  >
-                    Decisions ({decisions.length})
-                  </h2>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2
+                      className="m-0 text-[20px] font-medium"
+                      style={{ fontFamily: "var(--ds-font-display)" }}
+                    >
+                      Decisions ({decisions.length})
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setCreateKind("decision")}
+                      className={getButtonClasses({
+                        variant: "secondary",
+                        size: "sm",
+                        className: "h-[34px] px-3.5",
+                      })}
+                      style={{ borderRadius: "var(--ds-btn-radius)" }}
+                    >
+                      <Plus size={14} />
+                      <span>New decision</span>
+                    </button>
+                  </div>
                   {decisions.length === 0 ? (
                     <EmptyState
                       title="No decisions recorded"
@@ -1645,7 +3173,12 @@ export function ExecutiveOfficeWorkspace({
         open={assignOpen}
         workspaceId={workspaceId}
         assignedByName={executiveName || "General Secretary"}
-        onClose={() => setAssignOpen(false)}
+        initialTitle={assignPrefill?.title}
+        initialNotes={assignPrefill?.notes}
+        onClose={() => {
+          setAssignOpen(false);
+          setAssignPrefill(null);
+        }}
         onAssigned={() => void refresh()}
       />
 
@@ -1709,6 +3242,13 @@ export function ExecutiveOfficeWorkspace({
           </div>
         ) : null}
       </Modal>
+
+      <BulkTaskImportModal
+        open={bulkImportOpen}
+        onClose={() => setBulkImportOpen(false)}
+        workspaceId={workspaceId}
+        onImported={() => void refresh()}
+      />
     </div>
   );
 }

@@ -207,6 +207,9 @@ export default function WorkspacePageCanvas() {
           "Executive"
         }
         isGeneralSecretary={currentExecutive?.role === "general_secretary"}
+        initialTab={
+          page.title === "General Secretary Dashboard" ? "tasks" : undefined
+        }
       />
     );
   }

@@ -52,7 +52,14 @@ export async function GET(req: NextRequest) {
       return true;
     });
 
-    return NextResponse.json({ hero, releases });
+    return NextResponse.json(
+      { hero, releases },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load news" },

@@ -24,6 +24,8 @@ export interface PresidencyDataBundle {
   relationNamesByKey: Record<string, string[]>;
   financeSummary: FinanceTransparencyRow[];
   pledgesSummary: { count: number; totalEgp: number; pendingCount: number };
+  debtSummary: { count: number; totalEgp: number; paidEgp: number; remainingEgp: number };
+  intakeSummary: { openCount: number; urgentArrestCount: number };
 }
 
 const TARGET_DB_TITLES = [
@@ -34,6 +36,7 @@ const TARGET_DB_TITLES = [
   "Meetings and Minutes",
   "Executive Directory",
   "Student Enquiries and Support Cases",
+  "Projects, Programmes and Events",
 ] as const;
 
 export function readPropText(row: DatabaseRowRecord, key: string): string {
@@ -58,6 +61,8 @@ export async function loadPresidencyData(
     relationNamesByKey: {},
     financeSummary: [],
     pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
+    debtSummary: { count: 0, totalEgp: 0, paidEgp: 0, remainingEgp: 0 },
+    intakeSummary: { openCount: 0, urgentArrestCount: 0 },
   };
   if (!isSupabaseConfigured() || !workspaceId) return empty;
 
@@ -82,6 +87,8 @@ export async function loadPresidencyData(
     { data: noteBlocks },
     financeSummary,
     { data: pledgeRows },
+    { data: debtRows },
+    { data: intakeRows },
   ] = await Promise.all([
     supabase
       .from("database_properties")
@@ -108,6 +115,14 @@ export async function loadPresidencyData(
     supabase
       .from("donation_pledges")
       .select("amount_egp, status")
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("inherited_debts")
+      .select("total_amount_egp, amount_paid_egp, status")
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("public_support_intake")
+      .select("status, is_police_arrest")
       .eq("workspace_id", workspaceId),
   ]);
 
@@ -279,6 +294,33 @@ export async function loadPresidencyData(
     { count: 0, totalEgp: 0, pendingCount: 0 }
   );
 
+  const debtSummary = (debtRows ?? []).reduce(
+    (acc, d) => {
+      const total = Number(d.total_amount_egp ?? 0);
+      const paid = Number(d.amount_paid_egp ?? 0);
+      return {
+        count: acc.count + 1,
+        totalEgp: acc.totalEgp + total,
+        paidEgp: acc.paidEgp + paid,
+        remainingEgp: acc.remainingEgp + Math.max(0, total - paid),
+      };
+    },
+    { count: 0, totalEgp: 0, paidEgp: 0, remainingEgp: 0 }
+  );
+
+  const intakeSummary = (intakeRows ?? []).reduce(
+    (acc, r) => {
+      const st = String(r.status ?? "");
+      const isOpen = st !== "Resolved" && st !== "Closed";
+      return {
+        openCount: acc.openCount + (isOpen ? 1 : 0),
+        urgentArrestCount:
+          acc.urgentArrestCount + (isOpen && Boolean(r.is_police_arrest) ? 1 : 0),
+      };
+    },
+    { openCount: 0, urgentArrestCount: 0 }
+  );
+
   return {
     schemasByTitle,
     rowsByDbTitle,
@@ -286,6 +328,8 @@ export async function loadPresidencyData(
     relationNamesByKey,
     financeSummary,
     pledgesSummary,
+    debtSummary,
+    intakeSummary,
   };
 }
 

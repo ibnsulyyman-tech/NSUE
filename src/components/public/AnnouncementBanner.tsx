@@ -1,34 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { usePublicSite } from "./PublicSiteContext";
 
 export function AnnouncementBanner() {
+  const { banner } = usePublicSite();
   const [dismissed, setDismissed] = useState(false);
-  const [enabled, setEnabled] = useState(true);
-  const [badge, setBadge] = useState("New");
-  const [text, setText] = useState("NSUE Digital Administration & Student Updates");
-  const [linkLabel, setLinkLabel] = useState("View Events");
-  const [linkHref, setLinkHref] = useState("/events");
 
-  useEffect(() => {
-    let active = true;
-    void fetch("/api/public/site", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((json) => {
-        if (!active || !json?.banner) return;
-        const b = json.banner;
-        setEnabled(Boolean(b.banner_enabled));
-        if (b.banner_badge) setBadge(String(b.banner_badge));
-        if (b.banner_text) setText(String(b.banner_text));
-        if (b.banner_link_label !== undefined) setLinkLabel(String(b.banner_link_label));
-        if (b.banner_link_href) setLinkHref(String(b.banner_link_href));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const enabled = Boolean(banner.banner_enabled);
+  const badge = banner.banner_badge || "New";
+  const text = banner.banner_text || "NSUE Digital Administration & Student Updates";
+  const linkLabel = banner.banner_link_label ?? "View Events";
+  const linkHref = banner.banner_link_href || "/events";
 
   if (dismissed || !enabled) return null;
 

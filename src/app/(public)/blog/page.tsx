@@ -22,7 +22,7 @@ export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
 
   useEffect(() => {
-    void fetch("/api/public/news?kind=blog", { cache: "no-store" })
+    void fetch("/api/public/news?kind=blog")
       .then((r) => r.json())
       .then((json) => {
         if (Array.isArray(json.releases)) setPosts(json.releases);

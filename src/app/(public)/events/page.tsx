@@ -67,7 +67,7 @@ export default function EventsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    void fetch("/api/public/posts?kind=event", { cache: "no-store" })
+    void fetch("/api/public/posts?kind=event")
       .then((r) => r.json())
       .then((json) => {
         if (Array.isArray(json.posts)) {

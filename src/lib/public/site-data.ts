@@ -96,20 +96,22 @@ export const DEFAULT_HEADER_LINKS: PublicNavLink[] = [
 
 export const DEFAULT_RESOURCES_GROUPS: PublicResourcesGroups = {
   unionFor: [
-    { label: "All Students", href: "/pricing" },
-    { label: "Campus Chapters", href: "/pricing" },
+    { label: "Student ID Card Portal", href: "/id-card" },
+    { label: "Sports Tryouts", href: "/sports-tryouts" },
     { label: "Executive Portal", href: "/workspace/login" },
   ],
   discover: [
     { label: "What's New", href: "/news" },
     { label: "Blog & Stories", href: "/blog" },
     { label: "Events & Sessions", href: "/events" },
-    { label: "Union Contact", href: "/contact" },
+    { label: "Student Business Directory", href: "/directory" },
+    { label: "Freelancing Hub", href: "/freelance" },
   ],
   learn: [
     { label: "NSUE Handbook & Docs", href: "/help" },
     { label: "University & Visa Guides", href: "/help/how-to-apply-for-university" },
     { label: "Support & Donate", href: "/donate" },
+    { label: "Union Contact", href: "/contact" },
   ],
 };
 
@@ -127,18 +129,19 @@ export const DEFAULT_FOOTER_COLUMNS: PublicFooterColumn[] = [
   {
     title: "Resources",
     links: [
+      { label: "NSUE ID Card Portal", href: "/id-card" },
+      { label: "Business Directory", href: "/directory" },
+      { label: "Freelancing Hub", href: "/freelance" },
+      { label: "Sports Tryouts", href: "/sports-tryouts" },
       { label: "Help & Docs", href: "/help" },
-      { label: "University Guides", href: "/help/all-universities-in-egypt" },
-      { label: "Membership & Chapters", href: "/pricing" },
-      { label: "Executive Login", href: "/workspace/login" },
     ],
   },
   {
     title: "About",
     links: [
       { label: "About NSUE", href: "/help/about-nsue-governance" },
-      { label: "Executive Council", href: "/contact" },
-      { label: "Digital Infrastructure", href: "/product/dev" },
+      { label: "University Guides", href: "/help/all-universities-in-egypt" },
+      { label: "Executive Login", href: "/workspace/login" },
     ],
   },
   {

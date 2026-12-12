@@ -23,9 +23,7 @@ export function PublicArticleView({
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void fetch(`/api/public/posts?slug=${encodeURIComponent(slug)}`, {
-      cache: "no-store",
-    })
+    void fetch(`/api/public/posts?slug=${encodeURIComponent(slug)}`)
       .then(async (r) => {
         if (!active) return;
         if (!r.ok) {

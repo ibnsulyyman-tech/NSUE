@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { PublicShell } from "@/components/public/PublicShell";
+import { SupportIntakeForm } from "@/components/public/SupportIntakeForm";
 import {
   DEFAULT_CONTACT_INFO,
   type PublicContactInfo,
@@ -89,7 +90,7 @@ export default function ContactPage() {
 
   useEffect(() => {
     let active = true;
-    void fetch("/api/public/site", { cache: "no-store" })
+    void fetch("/api/public/site")
       .then((r) => r.json())
       .then((json) => {
         if (!active) return;
@@ -201,6 +202,25 @@ export default function ContactPage() {
                     </div>
                   </article>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Live Student Feedback & Support Intake */}
+          <section>
+            <div
+              className="UKJ8ba_limit UKJ8ba_limitL"
+              style={
+                {
+                  "--limit-s": "620px",
+                  "--limit-m": "940px",
+                  "--limit-l": "1392px",
+                  "--limit-1080": "1080px",
+                } as React.CSSProperties
+              }
+            >
+              <div className="mt-10">
+                <SupportIntakeForm />
               </div>
             </div>
           </section>

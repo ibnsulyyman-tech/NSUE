@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getButtonClasses, useToast } from "@/components/ui";
 import { NSUE_EVENTS } from "@/data/events";
 import type { HomepageConfig } from "@/lib/public/site-data";
+import { usePublicSite } from "./PublicSiteContext";
 import CircularCarousel from "./CircularCarousel";
 
 const EGYPT_STUDENT_CAROUSEL_ITEMS = [
@@ -487,24 +488,11 @@ export function HomepageSections() {
     });
   };
 
-  const [heroOverride, setHeroOverride] = useState<Partial<HomepageConfig> | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void fetch("/api/public/site", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((json) => {
-        if (!active || !json?.homepage) return;
-        // Only apply override if it differs from the generic default
-        if (json.homepage.heroTitle && json.homepage.heroTitle !== "One union. Every Nigerian student in Egypt.") {
-          setHeroOverride(json.homepage);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { homepage } = usePublicSite();
+  const heroOverride: Partial<HomepageConfig> | null =
+    homepage.heroTitle && homepage.heroTitle !== "One union. Every Nigerian student in Egypt."
+      ? homepage
+      : null;
 
   return (
     <div className="w-full">
@@ -941,6 +929,10 @@ export function HomepageSections() {
                   <img
                     src="/assets/website/nsue-logo.png"
                     alt="NSUE"
+                    width={74}
+                    height={74}
+                    loading="lazy"
+                    decoding="async"
                     className="w-[74px] h-[74px] object-contain"
                   />
                 </div>
@@ -1075,6 +1067,10 @@ export function HomepageSections() {
               <img
                 src="/assets/website/nsue-logo.png"
                 alt="NSUE"
+                width={52}
+                height={52}
+                loading="lazy"
+                decoding="async"
                 className="w-[52px] h-[52px] object-contain"
               />
             </div>
@@ -1238,6 +1234,7 @@ export function HomepageSections() {
                         src={ev.photoUrl}
                         alt={ev.title}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-center block"
                       />
                     </div>

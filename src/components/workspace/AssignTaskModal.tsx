@@ -7,6 +7,8 @@ import {
   assignExecutiveTaskInSupabase,
   loadExecutiveDirectoryOptions,
 } from "@/lib/workspace/content-repository";
+import { NSUE_COMMITTEES } from "@/lib/workspace/nsue-offices";
+
 const TASK_DEPARTMENT_OPTIONS = [
   "Office of the Presidency",
   "General Secretariat",
@@ -24,12 +26,16 @@ export function AssignTaskModal({
   open,
   workspaceId,
   assignedByName,
+  initialTitle,
+  initialNotes,
   onClose,
   onAssigned,
 }: {
   open: boolean;
   workspaceId: string;
   assignedByName: string;
+  initialTitle?: string;
+  initialNotes?: string;
   onClose: () => void;
   onAssigned: () => void;
 }) {
@@ -42,10 +48,17 @@ export function AssignTaskModal({
     TASK_DEPARTMENT_OPTIONS[0]
   );
   const [executiveRecordId, setExecutiveRecordId] = useState("");
+  const [committee, setCommittee] = useState("");
   const [priority, setPriority] = useState("Medium");
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (initialTitle !== undefined) setTitle(initialTitle);
+    if (initialNotes !== undefined) setNotes(initialNotes);
+  }, [open, initialTitle, initialNotes]);
 
   useEffect(() => {
     if (!open || !workspaceId) return;
@@ -71,10 +84,25 @@ export function AssignTaskModal({
         dueDate,
         assignedBy: assignedByName,
         notes,
+        committees: committee ? [committee] : undefined,
       });
+
+      void fetch("/api/notifications/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workspaceId,
+          title: `New Task Assigned (${priority})`,
+          message: `${title.trim()}${dueDate ? ` — Due ${dueDate}` : ""} (Assigned by ${assignedByName}).`,
+          officeName: departmentOffice,
+          url: "/workspace",
+        }),
+      }).catch(() => {});
+
       showToast("Task assigned to Executive Task Register");
       setTitle("");
       setNotes("");
+      setCommittee("");
       onAssigned();
       onClose();
     } catch (err) {
@@ -87,7 +115,7 @@ export function AssignTaskModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Assign executive task" maxWidth="520px">
+    <Modal open={open} onClose={onClose} title="Assign executive task" maxWidth="540px">
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div className="space-y-1">
           <label className="block text-[12px] font-medium text-[var(--ds-text-muted)]">
@@ -134,6 +162,24 @@ export function AssignTaskModal({
               {executives.map((ex) => (
                 <option key={ex.recordId} value={ex.recordId}>
                   {ex.name} {ex.position ? `(${ex.position})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1 sm:col-span-2">
+            <label className="block text-[12px] font-medium text-[var(--ds-text-muted)]">
+              Shared Committee (optional)
+            </label>
+            <select
+              value={committee}
+              onChange={(e) => setCommittee(e.target.value)}
+              className="w-full h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+            >
+              <option value="">None (Office-only task)</option>
+              {NSUE_COMMITTEES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
                 </option>
               ))}
             </select>

@@ -2,13 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Popover, getButtonClasses, useToast } from "@/components/ui";
+import { Popover, getButtonClasses } from "@/components/ui";
 import {
   DEFAULT_HEADER_LINKS,
   DEFAULT_RESOURCES_GROUPS,
-  type PublicNavLink,
-  type PublicResourcesGroups,
 } from "@/lib/public/site-data";
+import { usePublicSite } from "./PublicSiteContext";
 
 function NsueMark() {
   return (
@@ -24,35 +23,19 @@ function NsueMark() {
 }
 
 export function PublicHeader() {
-  const { showToast } = useToast();
   const [scrolled, setScrolled] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileResOpen, setMobileResOpen] = useState(false);
 
-  const [headerLinks, setHeaderLinks] = useState<PublicNavLink[]>(DEFAULT_HEADER_LINKS);
-  const [resourcesGroups, setResourcesGroups] = useState<PublicResourcesGroups>(
-    DEFAULT_RESOURCES_GROUPS
-  );
-
-  useEffect(() => {
-    let active = true;
-    void fetch("/api/public/site", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((json) => {
-        if (!active || !json?.navigation) return;
-        if (Array.isArray(json.navigation.header_links) && json.navigation.header_links.length > 0) {
-          setHeaderLinks(json.navigation.header_links);
-        }
-        if (json.navigation.resources_groups?.unionFor) {
-          setResourcesGroups(json.navigation.resources_groups);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { navigation } = usePublicSite();
+  const headerLinks =
+    Array.isArray(navigation.header_links) && navigation.header_links.length > 0
+      ? navigation.header_links
+      : DEFAULT_HEADER_LINKS;
+  const resourcesGroups = navigation.resources_groups?.unionFor
+    ? navigation.resources_groups
+    : DEFAULT_RESOURCES_GROUPS;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -73,10 +56,6 @@ export function PublicHeader() {
   const enabledLinks = headerLinks.filter((l) => l.enabled);
   const leftLinks = enabledLinks.slice(0, 3);
   const rightLinks = enabledLinks.slice(3);
-
-  const handleJoinClick = () => {
-    showToast("Student portal registration is coming soon.");
-  };
 
   return (
     <header
@@ -247,24 +226,22 @@ export function PublicHeader() {
               />
             </svg>
           </Link>
-          <button
-            type="button"
-            onClick={handleJoinClick}
-            className="inline-flex items-center justify-center h-[32px] px-3 py-1 rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none cursor-pointer transition-colors duration-150"
+          <Link
+            href="/id-card"
+            className="inline-flex items-center justify-center h-[32px] px-3 py-1 rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none transition-colors duration-150"
           >
-            Get Involved
-          </button>
+            ID Card Portal
+          </Link>
         </div>
 
         {/* Mobile / Tablet Compact Controls (<= 1079px) */}
         <div className="nsue-nav-mobile flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleJoinClick}
-            className="inline-flex items-center justify-center h-[32px] px-[11px] py-[3px] rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none cursor-pointer transition-colors duration-150"
+          <Link
+            href="/id-card"
+            className="inline-flex items-center justify-center h-[32px] px-[11px] py-[3px] rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none transition-colors duration-150"
           >
-            Get Involved
-          </button>
+            ID Card Portal
+          </Link>
           <button
             type="button"
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}

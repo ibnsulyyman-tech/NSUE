@@ -22,6 +22,15 @@ export async function generateMetadata({
   return {
     title: `${article.title} | NSUE Handbook`,
     description: article.summary,
+    alternates: {
+      canonical: `/help/${slug}`,
+    },
+    openGraph: {
+      title: `${article.title} | NSUE Handbook`,
+      description: article.summary,
+      url: `/help/${slug}`,
+      type: "article",
+    },
   };
 }
 

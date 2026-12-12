@@ -54,6 +54,7 @@ export function readField(row: DatabaseRowRecord, key: string): string {
   const val = row.values[key];
   if (typeof val === "string") return val;
   if (typeof val === "number") return String(val);
+  if (typeof val === "boolean") return val ? "Yes" : "No";
   if (Array.isArray(val)) return val.join(", ");
   if (val && typeof val === "object" && "start" in val) {
     return val.end ? `${val.start} to ${val.end}` : val.start;
@@ -497,11 +498,19 @@ export async function createTypedRecord(
   workspaceId: string,
   schema: DatabaseSchema,
   title: string,
-  fields: Record<string, PropertyCellValue>
+  fields: Record<string, PropertyCellValue>,
+  sensitivityLevel?: "standard" | "women_affairs_private" | "strictly_confidential"
 ): Promise<DatabaseRowRecord> {
   const created = await createDatabaseRecordInSupabase(schema, title.trim());
   if (!created) throw new Error("Could not save item");
   await setRecordFields(workspaceId, schema, created, fields);
+  if (sensitivityLevel && sensitivityLevel !== "standard" && isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    await supabase
+      .from("database_records")
+      .update({ sensitivity_level: sensitivityLevel })
+      .eq("id", created.id);
+  }
   return created;
 }
 

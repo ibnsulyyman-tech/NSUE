@@ -1,4 +1,4 @@
-// Canonical 9-Office NSUE Structure from docs/nsue-migration/executive-offices.md
+// Canonical 9-Office, 18-Executive NSUE Structure + Shared Committees
 
 export interface NsueOfficeDefinition {
   officeName: string;
@@ -6,6 +6,17 @@ export interface NsueOfficeDefinition {
   positions: string[];
   defaultRole: "general_secretary" | "president" | "executive";
 }
+
+export const NSUE_COMMITTEES = [
+  "Identity Card Committee",
+  "Media and Content Production Committee",
+  "Institutional Visitation Committee",
+  "July Conference Planning Committee",
+  "Sports Scouting and Tournament Committee",
+  "Nigerian Embassy Liaison",
+] as const;
+
+export type NsueCommittee = (typeof NSUE_COMMITTEES)[number];
 
 export const NSUE_OFFICES: NsueOfficeDefinition[] = [
   {
@@ -23,7 +34,11 @@ export const NSUE_OFFICES: NsueOfficeDefinition[] = [
   {
     officeName: "Office of the Education Secretary",
     icon: "graduation-cap",
-    positions: ["Education Secretary 1", "Education Secretary 2"],
+    positions: [
+      "Education Secretary 1",
+      "Education Secretary 2",
+      "Assistant Educational Secretary",
+    ],
     defaultRole: "executive",
   },
   {
@@ -35,19 +50,25 @@ export const NSUE_OFFICES: NsueOfficeDefinition[] = [
   {
     officeName: "Office of the Financial Secretary",
     icon: "wallet",
-    positions: ["Financial Secretary"],
+    positions: ["Financial Secretary", "Treasurer"],
     defaultRole: "executive",
   },
   {
     officeName: "Office of the International Affairs Secretary",
     icon: "globe",
-    positions: ["International Affairs Secretary"],
+    positions: [
+      "International Affairs Secretary",
+      "Assistant International Affairs Secretary",
+    ],
     defaultRole: "executive",
   },
   {
     officeName: "Office of the Women Affairs Secretary",
     icon: "users-round",
-    positions: ["Women Affairs Secretary"],
+    positions: [
+      "Women Affairs Secretary",
+      "Assistant Women Affairs Secretary",
+    ],
     defaultRole: "executive",
   },
   {
@@ -59,7 +80,7 @@ export const NSUE_OFFICES: NsueOfficeDefinition[] = [
   {
     officeName: "Office of the Sports Secretary",
     icon: "trophy",
-    positions: ["Sports Secretary"],
+    positions: ["Sports Secretary", "Assistant Sports Secretary"],
     defaultRole: "executive",
   },
 ];
@@ -69,6 +90,11 @@ export const ALL_NSUE_POSITIONS = NSUE_OFFICES.flatMap((o) =>
     position: pos,
     officeName: o.officeName,
     icon: o.icon,
-    role: pos === "General Secretary" ? ("general_secretary" as const) : pos === "President" ? ("president" as const) : ("executive" as const),
+    role:
+      pos === "General Secretary"
+        ? ("general_secretary" as const)
+        : pos === "President"
+        ? ("president" as const)
+        : ("executive" as const),
   }))
 );

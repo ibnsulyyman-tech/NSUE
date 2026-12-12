@@ -9,7 +9,10 @@ const PUBLIC_ROUTES = [
   "/contact",
   "/donate",
   "/give-in-kind",
-  "/docs",
+  "/id-card",
+  "/directory",
+  "/freelance",
+  "/sports-tryouts",
   "/pricing",
   "/product/dev",
 ];
@@ -40,7 +43,7 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     });
   }
 
-  test("Header Resources menu, Announcement dismiss, and Get Involved placeholder", async ({ page }) => {
+  test("Header Resources menu, Announcement dismiss, and ID Card Portal link", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
 
@@ -54,12 +57,12 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     // Open Resources mega-menu
     await page.getByRole("button", { name: "Resources" }).click();
     await expect(page.getByText("Union for")).toBeVisible();
-    await expect(page.getByText("Student Help Center")).toBeVisible();
+    await expect(page.getByText("NSUE Executive Workspace")).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // Get Involved stays on homepage and does not navigate to /workspace
-    await page.getByRole("button", { name: "Get Involved" }).first().click();
-    expect(page.url()).not.toContain("/workspace");
+    // ID Card Portal link navigates cleanly to /id-card
+    await page.getByRole("link", { name: "ID Card Portal" }).first().click();
+    await expect(page).toHaveURL(/\/id-card/);
   });
 
   test("Protected workspace redirects unauthenticated visitors to /workspace/login", async ({ page }) => {
@@ -89,6 +92,14 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     expect(sitemapRes.status()).toBe(200);
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).not.toContain("/workspace");
+    expect(sitemapXml).toContain("/id-card");
+    expect(sitemapXml).toContain("/directory");
+    expect(sitemapXml).toContain("/freelance");
+
+    const dirRes = await request.get("/api/public/directory");
+    expect(dirRes.status()).toBe(200);
+    const freeRes = await request.get("/api/public/freelance");
+    expect(freeRes.status()).toBe(200);
 
     const migrateRes = await request.post("/api/admin/migrate-nsue");
     expect(migrateRes.status()).toBe(401);
