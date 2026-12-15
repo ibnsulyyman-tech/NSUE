@@ -646,6 +646,18 @@ export function PresidencyWorkspace({
               <span>New decision</span>
             </button>
 
+            <Link
+              href="/workspace/letters"
+              className={getButtonClasses({
+                variant: "secondary",
+                size: "md",
+              })}
+              style={{ borderRadius: "var(--ds-btn-radius)" }}
+            >
+              <FileText size={15} />
+              <span>Official Letters</span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setAssignTaskOpen(true)}

@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { Modal, getButtonClasses, useToast } from "@/components/ui";
 import { createTypedRecord } from "@/lib/workspace/executive-repository";
+import { uploadTransactionReceipt } from "@/lib/workspace/finance-receipts";
+import { formatNotesWithCounterparty } from "@/lib/workspace/financial-report-formatter";
 import type { DatabaseSchema } from "@/lib/workspace/phase4-types";
 
 export type CreateModalKind =
@@ -65,6 +67,8 @@ export function ExecutiveCreateModals({
   const [caseNextFollowUp, setCaseNextFollowUp] = useState("");
   const [projectEndDate, setProjectEndDate] = useState("");
   const [txType, setTxType] = useState("Operational Expense");
+  const [txCounterparty, setTxCounterparty] = useState("");
+  const [txReceiptFile, setTxReceiptFile] = useState<File | null>(null);
 
   const reset = () => {
     setTitle("");
@@ -91,6 +95,8 @@ export function ExecutiveCreateModals({
     setCaseNextFollowUp("");
     setProjectEndDate("");
     setTxType("Operational Expense");
+    setTxCounterparty("");
+    setTxReceiptFile(null);
   };
 
   const handleClose = () => {
@@ -136,18 +142,46 @@ export function ExecutiveCreateModals({
       } else if (kind === "transaction") {
         const schema = schemasByTitle["Finance and Budget Records"];
         if (!schema) throw new Error("Finance register not found");
-        await createTypedRecord(workspaceId, schema, title, {
-          "Income / Expenditure": selectA || "Expenditure",
-          "Transaction Type": txType,
+        const txDirection = selectA || "Income";
+        const formattedNotes = formatNotesWithCounterparty(
+          txCounterparty,
+          txDirection,
+          notes
+        );
+        const created = await createTypedRecord(workspaceId, schema, title, {
+          "Income / Expenditure": txDirection,
+          "Transaction Type":
+            txType ||
+            (txDirection === "Income"
+              ? "Grant / Subvention"
+              : "Operational Expense"),
           Category: selectB || "Administration",
           Amount: numberVal ? Number(numberVal) : 0,
           Currency: extraTextA || "EGP",
           "Payment Method": extraTextB || "Cash",
           Date: { start: date, end: null },
           "Verification Status": "Awaiting Verification",
-          "Financial Notes": notes,
+          "Financial Notes": formattedNotes,
         });
-        showToast("Transaction recorded");
+        if (txReceiptFile) {
+          try {
+            await uploadTransactionReceipt(
+              workspaceId,
+              created,
+              schema,
+              txReceiptFile
+            );
+            showToast("Transaction and receipt saved");
+          } catch (uploadErr) {
+            showToast(
+              uploadErr instanceof Error
+                ? `Transaction saved, but receipt upload failed: ${uploadErr.message}`
+                : "Transaction saved, but receipt upload failed"
+            );
+          }
+        } else {
+          showToast("Transaction recorded");
+        }
       } else if (kind === "university") {
         const schema =
           schemasByTitle[
@@ -491,47 +525,75 @@ export function ExecutiveCreateModals({
 
         {kind === "transaction" ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <select
-                value={selectA || "Expenditure"}
-                onChange={(e) => setSelectA(e.target.value)}
-                className="h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-              >
-                <option value="Income">Income (Money in)</option>
-                <option value="Expenditure">Expenditure (Money spent)</option>
-              </select>
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+              {(["Income", "Expenditure"] as const).map((dir) => {
+                const active = (selectA || "Income") === dir;
+                return (
+                  <button
+                    key={dir}
+                    type="button"
+                    onClick={() => {
+                      setSelectA(dir);
+                      if (
+                        dir === "Income" &&
+                        (txType === "Operational Expense" ||
+                          txType === "Programme Expense" ||
+                          txType === "Welfare Disbursement")
+                      ) {
+                        setTxType("Grant / Subvention");
+                      } else if (
+                        dir === "Expenditure" &&
+                        (txType === "Grant / Subvention" ||
+                          txType === "Sponsorship / Donation" ||
+                          txType === "Handover / Transition Funds")
+                      ) {
+                        setTxType("Operational Expense");
+                      }
+                    }}
+                    className={`h-[32px] rounded-full text-[13px] font-medium border-0 cursor-pointer transition-colors ${
+                      active
+                        ? dir === "Income"
+                          ? "bg-[#0f6220] text-white"
+                          : "bg-[#b01601] text-white"
+                        : "bg-transparent text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
+                    }`}
+                  >
+                    {dir === "Income"
+                      ? "Income (Funds Received)"
+                      : "Expenditure (Money Spent)"}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={txCounterparty}
+                onChange={(e) => setTxCounterparty(e.target.value)}
+                placeholder={
+                  (selectA || "Income") === "Income"
+                    ? "Received from (e.g. General Secretary, President)"
+                    : "Paid to (e.g. Vendor, Hall, Recipient)"
+                }
+                className="h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+              />
               <select
                 value={txType}
                 onChange={(e) => setTxType(e.target.value)}
                 className="h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
               >
+                <option value="Grant / Subvention">Grant / Subvention</option>
+                <option value="Sponsorship / Donation">Sponsorship / Donation</option>
+                <option value="Handover / Transition Funds">
+                  Handover / Transition Funds
+                </option>
+                <option value="Membership Dues">Membership Dues</option>
+                <option value="Event Revenue">Event Revenue</option>
                 <option value="Operational Expense">Operational Expense</option>
                 <option value="Programme Expense">Programme Expense</option>
                 <option value="Welfare Disbursement">Welfare Disbursement</option>
                 <option value="Reimbursement">Reimbursement</option>
-                <option value="Grant / Subvention">Grant / Subvention</option>
-                <option value="Membership Dues">Membership Dues</option>
-                <option value="Sponsorship / Donation">Sponsorship / Donation</option>
-                <option value="Event Revenue">Event Revenue</option>
                 <option value="Other">Other</option>
-              </select>
-              <select
-                value={selectB || "Administration"}
-                onChange={(e) => setSelectB(e.target.value)}
-                className="h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-              >
-                <option value="Administration">Administration</option>
-                <option value="Education">Education</option>
-                <option value="Welfare">Welfare</option>
-                <option value="Events & Social">Events &amp; Social</option>
-                <option value="Media & PR">Media &amp; PR</option>
-                <option value="Institutional Relations">
-                  Institutional Relations
-                </option>
-                <option value="Transport & Logistics">
-                  Transport &amp; Logistics
-                </option>
-                <option value="Contingency">Contingency</option>
               </select>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -539,6 +601,7 @@ export function ExecutiveCreateModals({
                 type="number"
                 required
                 min="1"
+                step="0.01"
                 value={numberVal}
                 onChange={(e) => setNumberVal(e.target.value)}
                 placeholder="Amount"
@@ -572,27 +635,60 @@ export function ExecutiveCreateModals({
                 className="h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                value={univIntlOffice}
-                onChange={(e) => setUnivIntlOffice(e.target.value)}
-                placeholder="International Students Office / Wafedeen contact"
-                className="h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-              />
-              <input
-                type="text"
-                value={univOpportunities}
-                onChange={(e) => setUnivOpportunities(e.target.value)}
-                placeholder="Scholarships or academic opportunities"
-                className="h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+              <select
+                value={selectB || "Administration"}
+                onChange={(e) => setSelectB(e.target.value)}
+                className="h-[38px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+              >
+                <option value="Administration">Category: Administration</option>
+                <option value="Education">Category: Education</option>
+                <option value="Welfare">Category: Welfare</option>
+                <option value="Events & Social">Category: Events &amp; Social</option>
+                <option value="Media & PR">Category: Media &amp; PR</option>
+                <option value="Institutional Relations">
+                  Category: Institutional Relations
+                </option>
+                <option value="Transport & Logistics">
+                  Category: Transport &amp; Logistics
+                </option>
+                <option value="Contingency">Category: Contingency</option>
+              </select>
+              <label className="flex items-center justify-between gap-2 h-[38px] px-3.5 rounded-full border border-dashed border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px] text-[var(--ds-text-muted)] cursor-pointer hover:border-[var(--ds-text-active)]">
+                <span className="truncate">
+                  {txReceiptFile
+                    ? `Receipt: ${txReceiptFile.name}`
+                    : "Attach receipt (image / PDF)"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  className="hidden"
+                  onChange={(e) => setTxReceiptFile(e.target.files?.[0] ?? null)}
+                />
+                {txReceiptFile ? (
+                  <button
+                    type="button"
+                    onClick={(ev) => {
+                      ev.preventDefault();
+                      setTxReceiptFile(null);
+                    }}
+                    className="text-[11px] text-[#b01601] bg-transparent border-0 cursor-pointer shrink-0"
+                  >
+                    Clear
+                  </button>
+                ) : (
+                  <span className="text-[11px] font-medium text-[var(--ds-text-active)] shrink-0">
+                    Browse
+                  </span>
+                )}
+              </label>
             </div>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Receipt or payment notes..."
+              placeholder="Context or purpose (e.g. Remaining funds from the election conducted by the Electoral Committee)..."
               className="w-full p-3 rounded-[12px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px] resize-none"
             />
           </>

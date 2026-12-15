@@ -712,7 +712,7 @@ export async function updateRecordPropertyInSupabase(
     } else if (typeof value === "string" && value) {
       row.value_date_start = new Date(value).toISOString();
     }
-  } else if (prop.type === "multi_select") {
+  } else if (prop.type === "multi_select" || prop.type === "file") {
     row.value_json = Array.isArray(value) ? value : [];
   } else {
     row.value_text = value !== null && value !== undefined ? String(value) : null;

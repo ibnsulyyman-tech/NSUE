@@ -542,6 +542,17 @@ export default function GeneralUnionDashboardPage() {
                 <NotificationBadge count={loadingUnionData ? 0 : t.badge} />
               </button>
             ))}
+            {(currentExecutive?.role === "general_secretary" ||
+              currentExecutive?.role === "president" ||
+              currentExecutive?.positionTitle === "General Secretary" ||
+              currentExecutive?.positionTitle === "President") && (
+              <Link
+                href="/workspace/letters"
+                className="relative h-[36px] px-4 rounded-full text-[13px] font-medium inline-flex items-center border bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] border-[var(--ds-border-hairline)] hover:bg-[var(--ds-bg-secondary)] transition-colors"
+              >
+                Official Correspondence
+              </Link>
+            )}
           </nav>
 
           {/* TAB 1: GENERAL UNION OVERVIEW (What every member sees first!) */}

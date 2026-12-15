@@ -200,7 +200,7 @@ select
   ]'::jsonb,
   '{
     "email": "nsue.secretariat@gmail.com",
-    "phone": "+2012345678",
+    "phone": "+201206958100",
     "instagram": "@nsue_egypt",
     "twitter": "@nsue_egypt",
     "facebook": "NSUE Egypt"

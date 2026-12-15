@@ -55,7 +55,18 @@ export function readField(row: DatabaseRowRecord, key: string): string {
   if (typeof val === "string") return val;
   if (typeof val === "number") return String(val);
   if (typeof val === "boolean") return val ? "Yes" : "No";
-  if (Array.isArray(val)) return val.join(", ");
+  if (Array.isArray(val)) {
+    return val
+      .map((item) =>
+        typeof item === "string"
+          ? item
+          : item && typeof item === "object" && "filename" in item
+            ? String(item.filename)
+            : ""
+      )
+      .filter(Boolean)
+      .join(", ");
+  }
   if (val && typeof val === "object" && "start" in val) {
     return val.end ? `${val.start} to ${val.end}` : val.start;
   }
@@ -165,9 +176,9 @@ export async function loadGeneralDashboardData(
             end: pv.value_date_end ? String(pv.value_date_end).slice(0, 10) : null,
           }
         : null;
-    } else if (prop.type === "multi_select") {
+    } else if (prop.type === "multi_select" || prop.type === "file") {
       map[prop.name] = Array.isArray(pv.value_json)
-        ? (pv.value_json as string[])
+        ? (pv.value_json as PropertyCellValue)
         : [];
     } else {
       map[prop.name] =
@@ -369,9 +380,9 @@ export async function loadExecutiveWorkspaceData(
             end: pv.value_date_end ? String(pv.value_date_end).slice(0, 10) : null,
           }
         : null;
-    } else if (prop.type === "multi_select") {
+    } else if (prop.type === "multi_select" || prop.type === "file") {
       map[prop.name] = Array.isArray(pv.value_json)
-        ? (pv.value_json as string[])
+        ? (pv.value_json as PropertyCellValue)
         : [];
     } else {
       map[prop.name] =

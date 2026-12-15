@@ -208,11 +208,19 @@ export interface DatabaseViewRecord {
   };
 }
 
+export interface FileRefValue {
+  storagePath: string;
+  filename: string;
+  mimeType?: string;
+  sizeBytes?: number;
+}
+
 export type PropertyCellValue =
   | string
   | number
   | boolean
   | string[]
+  | FileRefValue[]
   | { start: string; end?: string | null }
   | null
   | undefined;

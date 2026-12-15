@@ -1,0 +1,540 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  formatOfficialLetterDate,
+  type OfficialLetterRecord,
+} from "@/lib/workspace/letters-types";
+
+export const A4_WIDTH = 596;
+export const A4_HEIGHT = 842;
+
+interface LetterheadSheetProps {
+  letter: Pick<
+    OfficialLetterRecord,
+    | "referenceNumber"
+    | "letterDate"
+    | "recipientName"
+    | "recipientInstitution"
+    | "recipientExtra"
+    | "subject"
+    | "bodyHtml"
+    | "presidentName"
+    | "generalSecretaryName"
+    | "includeStamp"
+    | "presidentApprovedAt"
+    | "gsApprovedAt"
+    | "status"
+  >;
+  /** Scale factor for screen preview (e.g. 1.15 on desktop, 0.55 on mobile). Print always uses 1:1 A4. */
+  scale?: number;
+  /** Hide placeholder boxes when generating final print/PDF */
+  forPrint?: boolean;
+  /** Optional ref to the container holding all `.nsue-letter-page` elements */
+  pagesContainerRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+function splitHtmlIntoBlocks(html: string): string[] {
+  const trimmed = (html || "").trim();
+  if (!trimmed) return [];
+  if (typeof window === "undefined") return [trimmed];
+
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = trimmed;
+  const blocks: string[] = [];
+
+  wrapper.childNodes.forEach((node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent?.trim();
+      if (text) blocks.push(`<p>${text}</p>`);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node as HTMLElement;
+      blocks.push(el.outerHTML);
+    }
+  });
+
+  return blocks.length > 0 ? blocks : [trimmed];
+}
+
+export function OfficialNsueStamp({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className={className}
+      aria-label="Official NSUE General Secretariat Stamp"
+    >
+      <g transform="rotate(-11 60 60)" opacity="0.84">
+        <circle
+          cx="60"
+          cy="60"
+          r="54"
+          fill="none"
+          stroke="#0f6220"
+          strokeWidth="2.5"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="48"
+          fill="none"
+          stroke="#0f6220"
+          strokeWidth="1"
+          strokeDasharray="2 2"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="33"
+          fill="none"
+          stroke="#0f6220"
+          strokeWidth="1.2"
+        />
+        <defs>
+          <path
+            id="nsueStampTopArc"
+            d="M 19,60 A 41,41 0 1,1 101,60"
+          />
+          <path
+            id="nsueStampBottomArc"
+            d="M 101,60 A 41,41 0 1,1 19,60"
+          />
+        </defs>
+        <text
+          fill="#0f6220"
+          fontSize="6.4"
+          fontWeight="700"
+          letterSpacing="1.1"
+        >
+          <textPath href="#nsueStampTopArc" startOffset="50%" textAnchor="middle">
+            NIGERIAN STUDENTS&apos; UNION IN EGYPT
+          </textPath>
+        </text>
+        <text
+          fill="#0f6220"
+          fontSize="5.8"
+          fontWeight="700"
+          letterSpacing="1"
+        >
+          <textPath href="#nsueStampBottomArc" startOffset="50%" textAnchor="middle">
+            OFFICE OF THE GENERAL SECRETARY
+          </textPath>
+        </text>
+        <text
+          x="60"
+          y="56"
+          textAnchor="middle"
+          fill="#0f6220"
+          fontSize="10.5"
+          fontWeight="800"
+          letterSpacing="1.2"
+        >
+          NSUE
+        </text>
+        <text
+          x="60"
+          y="67"
+          textAnchor="middle"
+          fill="#0f6220"
+          fontSize="5.4"
+          fontWeight="700"
+          letterSpacing="0.8"
+        >
+          OFFICIAL SEAL
+        </text>
+        <text
+          x="60"
+          y="76"
+          textAnchor="middle"
+          fill="#0f6220"
+          fontSize="4.6"
+          fontWeight="600"
+        >
+          CAIRO · EGYPT
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+export function LetterheadSheet({
+  letter,
+  scale = 1,
+  forPrint = false,
+  pagesContainerRef,
+}: LetterheadSheetProps) {
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  const [pages, setPages] = useState<string[]>([letter.bodyHtml || ""]);
+
+  const blocks = useMemo(
+    () => splitHtmlIntoBlocks(letter.bodyHtml),
+    [letter.bodyHtml]
+  );
+
+  // Measure blocks into A4 pages in real time
+  useEffect(() => {
+    const measurer = measureRef.current;
+    if (!measurer || blocks.length === 0) {
+      setPages([letter.bodyHtml || ""]);
+      return;
+    }
+
+    const FIRST_PAGE_MAX_WITH_SIG = 318; // y: 268..586
+    const FIRST_PAGE_MAX_NO_SIG = 425; // y: 268..693
+    const NEXT_PAGE_MAX_WITH_SIG = 415; // y: 170..585
+    const NEXT_PAGE_MAX_NO_SIG = 520; // y: 170..690
+
+    const heights: number[] = [];
+    measurer.innerHTML = "";
+    for (const block of blocks) {
+      const div = document.createElement("div");
+      div.innerHTML = block;
+      measurer.appendChild(div);
+      heights.push(div.getBoundingClientRect().height);
+    }
+
+    const totalHeight = heights.reduce((a, b) => a + b, 0);
+    if (totalHeight <= FIRST_PAGE_MAX_WITH_SIG) {
+      setPages([blocks.join("")]);
+      return;
+    }
+
+    const result: string[] = [];
+    let currentBlocks: string[] = [];
+    let currentHeight = 0;
+    let pageIndex = 0;
+
+    for (let i = 0; i < blocks.length; i++) {
+      const h = heights[i];
+      const limit = pageIndex === 0 ? FIRST_PAGE_MAX_NO_SIG : NEXT_PAGE_MAX_NO_SIG;
+      if (currentBlocks.length > 0 && currentHeight + h > limit) {
+        result.push(currentBlocks.join(""));
+        currentBlocks = [blocks[i]];
+        currentHeight = h;
+        pageIndex += 1;
+      } else {
+        currentBlocks.push(blocks[i]);
+        currentHeight += h;
+      }
+    }
+
+    if (currentBlocks.length > 0) {
+      const lastLimit =
+        result.length === 0 ? FIRST_PAGE_MAX_WITH_SIG : NEXT_PAGE_MAX_WITH_SIG;
+      if (currentHeight > lastLimit && currentBlocks.length > 1) {
+        const last = currentBlocks.pop()!;
+        result.push(currentBlocks.join(""));
+        result.push(last);
+      } else {
+        result.push(currentBlocks.join(""));
+      }
+    }
+
+    setPages(result.length > 0 ? result : [""]);
+  }, [blocks, letter.bodyHtml]);
+
+  const formattedDate = formatOfficialLetterDate(letter.letterDate);
+  const totalPages = pages.length;
+
+  return (
+    <div className="relative">
+      {/* Hidden offscreen measurer matching exact body typography & width */}
+      <div
+        ref={measureRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-[9999px] -top-[9999px] opacity-0 nsue-letter-body"
+        style={{
+          width: "516px",
+          fontSize: "10.6px",
+          lineHeight: "1.48",
+          fontFamily: "var(--font-inter), 'Inter', Arial, sans-serif",
+        }}
+      />
+
+      <div
+        ref={pagesContainerRef}
+        className="flex flex-col items-center gap-6 print:gap-0"
+      >
+        {pages.map((pageHtml, idx) => {
+          const isFirst = idx === 0;
+          const isLast = idx === totalPages - 1;
+
+          return (
+            <div
+              key={idx}
+              style={{
+                width: forPrint ? `${A4_WIDTH}px` : `${A4_WIDTH * scale}px`,
+                height: forPrint ? `${A4_HEIGHT}px` : `${A4_HEIGHT * scale}px`,
+              }}
+              className="relative shrink-0 shadow-[0_12px_38px_rgba(0,0,0,0.12)] print:shadow-none bg-white overflow-hidden"
+            >
+              <div
+                data-letter-page={idx + 1}
+                className="nsue-letter-page relative bg-white text-[#141414]"
+                style={{
+                  width: `${A4_WIDTH}px`,
+                  height: `${A4_HEIGHT}px`,
+                  transform: forPrint ? undefined : `scale(${scale})`,
+                  transformOrigin: "top left",
+                  fontFamily: "var(--font-inter), 'Inter', Arial, sans-serif",
+                }}
+              >
+                {/* Exact Figma Blank Letterhead SVG */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/Letterhead/Blank%20lettehead.svg"
+                  alt="NSUE Official Letterhead"
+                  className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
+                />
+
+                {/* Reference Number & Date on Page 1 (and Ref on continuation pages) */}
+                <div
+                  className="absolute font-medium text-[#141414]"
+                  style={{
+                    left: "59px",
+                    top: "126px",
+                    fontSize: "10.5px",
+                    letterSpacing: "0.01em",
+                  }}
+                >
+                  {letter.referenceNumber || "101-NSUE-26/27"}
+                </div>
+
+                <div
+                  className="absolute font-medium text-[#141414]"
+                  style={{
+                    left: "456px",
+                    top: "126px",
+                    width: "110px",
+                    fontSize: "10.2px",
+                  }}
+                >
+                  {formattedDate}
+                </div>
+
+                {isFirst ? (
+                  <>
+                    {/* Freeform Recipient Block (no auto-prepended labels) */}
+                    <div
+                      className="absolute nsue-letter-recipient text-[#141414]"
+                      style={{
+                        left: "40px",
+                        top: "176px",
+                        width: "516px",
+                        fontSize: "10.6px",
+                        lineHeight: "1.45",
+                      }}
+                      dangerouslySetInnerHTML={{
+                        __html: letter.recipientName || "",
+                      }}
+                    />
+
+                    {/* Subject / Title */}
+                    <div
+                      className="absolute text-center font-bold uppercase text-[#111111]"
+                      style={{
+                        left: "40px",
+                        top: "232px",
+                        width: "516px",
+                        fontSize: "12px",
+                        lineHeight: "1.35",
+                        letterSpacing: "0.02em",
+                      }}
+                    >
+                      {letter.subject || "SUBJECT OF OFFICIAL LETTER"}
+                    </div>
+
+                    {/* Body Content (Page 1) */}
+                    <div
+                      className="absolute nsue-letter-body text-[#181818]"
+                      style={{
+                        left: "40px",
+                        top: "266px",
+                        width: "516px",
+                        fontSize: "10.6px",
+                        lineHeight: "1.48",
+                      }}
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          pageHtml ||
+                          '<p style="color:#9a9a98;">Start typing your letter content in the editor panel...</p>',
+                      }}
+                    />
+                  </>
+                ) : (
+                  /* Continuation Page Body */
+                  <div
+                    className="absolute nsue-letter-body text-[#181818]"
+                    style={{
+                      left: "40px",
+                      top: "170px",
+                      width: "516px",
+                      fontSize: "10.6px",
+                      lineHeight: "1.48",
+                    }}
+                    dangerouslySetInnerHTML={{ __html: pageHtml }}
+                  />
+                )}
+
+                {/* Signature & Stamp Layer on Final Page */}
+                {isLast && (
+                  <>
+                    {/* Official NSUE Stamp */}
+                    {letter.includeStamp && (
+                      <div
+                        className="absolute pointer-events-none select-none"
+                        style={{
+                          left: "188px",
+                          top: "588px",
+                          width: "88px",
+                          height: "88px",
+                        }}
+                      >
+                        <OfficialNsueStamp className="w-full h-full" />
+                      </div>
+                    )}
+
+                    {/* President Signature Slot */}
+                    <div
+                      className="absolute flex items-end justify-center"
+                      style={{
+                        left: "76px",
+                        top: "596px",
+                        width: "90px",
+                        height: "70px",
+                      }}
+                    >
+                      {letter.presidentApprovedAt ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src="/Letterhead/President%20Signature.svg"
+                          alt="President Signature"
+                          className="max-h-[68px] max-w-[88px] object-contain"
+                        />
+                      ) : (
+                        !forPrint && (
+                          <div className="print:hidden px-2 py-1 rounded border border-dashed border-[#b9b8b3] bg-white/80 text-[8px] text-[#78736f] text-center leading-tight">
+                            Awaiting President Signature
+                          </div>
+                        )
+                      )}
+                    </div>
+
+                    {/* President Editable Name */}
+                    <div
+                      className="absolute text-center font-bold text-[#141414]"
+                      style={{
+                        left: "32px",
+                        top: "674px",
+                        width: "178px",
+                        fontSize: "10.5px",
+                      }}
+                    >
+                      {letter.presidentName}
+                    </div>
+
+                    {/* General Secretary Signature Slot */}
+                    <div
+                      className="absolute flex items-end justify-center"
+                      style={{
+                        left: "276px",
+                        top: "606px",
+                        width: "92px",
+                        height: "58px",
+                      }}
+                    >
+                      {letter.gsApprovedAt ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src="/Letterhead/General%20secretary%20signature.svg"
+                          alt="General Secretary Signature"
+                          className="max-h-[54px] max-w-[88px] object-contain"
+                        />
+                      ) : (
+                        !forPrint && (
+                          <div className="print:hidden px-2 py-1 rounded border border-dashed border-[#b9b8b3] bg-white/80 text-[8px] text-[#78736f] text-center leading-tight">
+                            Awaiting GS Signature
+                          </div>
+                        )
+                      )}
+                    </div>
+
+                    {/* General Secretary Editable Name */}
+                    <div
+                      className="absolute text-center font-bold text-[#141414]"
+                      style={{
+                        left: "231px",
+                        top: "674px",
+                        width: "180px",
+                        fontSize: "10.5px",
+                      }}
+                    >
+                      {letter.generalSecretaryName}
+                    </div>
+                  </>
+                )}
+
+                {/* Multi-page Footer Page Numbering */}
+                {totalPages > 1 && (
+                  <div
+                    className="absolute text-[#5c5c5a] font-medium"
+                    style={{
+                      left: "40px",
+                      bottom: "24px",
+                      fontSize: "8.5px",
+                    }}
+                  >
+                    Page {idx + 1} of {totalPages}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Scoped typography rules for rich text body inside the A4 sheet */}
+      <style jsx global>{`
+        .nsue-letter-recipient p,
+        .nsue-letter-recipient div {
+          margin: 0 0 2px 0;
+        }
+        .nsue-letter-recipient strong,
+        .nsue-letter-recipient b {
+          font-weight: 700;
+          color: #111111;
+        }
+        .nsue-letter-body p {
+          margin: 0 0 8.5px 0;
+        }
+        .nsue-letter-body p:last-child {
+          margin-bottom: 0;
+        }
+        .nsue-letter-body ul {
+          margin: 4px 0 9px 18px;
+          list-style-type: disc;
+        }
+        .nsue-letter-body ol {
+          margin: 4px 0 9px 18px;
+          list-style-type: decimal;
+        }
+        .nsue-letter-body li {
+          margin-bottom: 3px;
+        }
+        .nsue-letter-body strong,
+        .nsue-letter-body b {
+          font-weight: 700;
+          color: #111111;
+        }
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+          body {
+            background: #ffffff !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

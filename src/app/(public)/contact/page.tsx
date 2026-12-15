@@ -155,10 +155,10 @@ export default function ContactPage() {
                           Secretariat Phone
                         </div>
                         <a
-                          href={`tel:${(contactInfo.phone || "+2012345678").replace(/\s+/g, "")}`}
+                          href={`tel:${(contactInfo.phone || "+201206958100").replace(/\s+/g, "")}`}
                           className="block text-[30px] md:text-[34px] font-bold tracking-[-0.02em] leading-[1.1] text-black no-underline hover:underline"
                         >
-                          {contactInfo.phone || "+2012345678"}
+                          {contactInfo.phone || "+201206958100"}
                         </a>
                       </div>
                       <p className="m-0 text-[13px] text-[#78736f]">

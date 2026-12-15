@@ -63,6 +63,14 @@ import {
   ExecutiveCreateModals,
   type CreateModalKind,
 } from "./ExecutiveCreateModals";
+import {
+  FinanceLedgerPanel,
+  FinancialReportBuilderPanel,
+} from "./FinancialSecretaryPanels";
+import {
+  getReceiptSignedUrl,
+  getTransactionReceipts,
+} from "@/lib/workspace/finance-receipts";
 import type { DatabaseRowRecord } from "@/lib/workspace/phase4-types";
 
 interface OfficeMeta {
@@ -133,23 +141,17 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     primaryCta: { label: "Draft announcement", action: "media" },
   },
   finance: {
-    title: "Finance, Budget & Student Support",
+    title: "Office of the Financial Secretary",
     subtitle:
-      "Record union income and expenses, monitor category budgets, and follow up on donation pledges.",
+      "Record union funds received and expenses, attach receipts, and generate official financial reports.",
     deptFilter: "Finance",
     reportOfficeLabel: "Financial Secretary",
     projectCategory: "Administration",
     tabs: [
-      { id: "budget", label: "Budget Summary" },
-      { id: "ledger", label: "Transactions" },
-      { id: "id_cards", label: "ID Card Proofs" },
-      { id: "rentals", label: "Hall Rentals" },
-      { id: "debts", label: "Inherited Debts" },
-      { id: "pledges", label: "Donation Pledges" },
-      { id: "portals", label: "Directory Approvals" },
-      { id: "tasks", label: "Tasks" },
-      { id: "meetings", label: "Meetings" },
-      { id: "reports", label: "Reports" },
+      { id: "ledger", label: "Ledger & Summary" },
+      { id: "reports", label: "Financial Reports" },
+      { id: "collections", label: "Pledges & Debts" },
+      { id: "tasks", label: "Tasks & Meetings" },
     ],
     primaryCta: { label: "Record transaction", action: "transaction" },
   },
@@ -323,9 +325,9 @@ export function ExecutiveOfficeWorkspace({
   const [projectSearch, setProjectSearch] = useState("");
   const [projectStatusFilter, setProjectStatusFilter] = useState("ALL");
   const [projectFundingFilter, setProjectFundingFilter] = useState("ALL");
-  const [txSearch, setTxSearch] = useState("");
-  const [txKindFilter, setTxKindFilter] = useState("ALL");
-  const [txVerifyFilter, setTxVerifyFilter] = useState("ALL");
+  const [financeCollectionsTab, setFinanceCollectionsTab] = useState<
+    "pledges" | "debts" | "id_cards"
+  >("pledges");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bundle, setBundle] = useState<ExecutiveDataBundle>({
     schemasByTitle: {},
@@ -534,6 +536,7 @@ export function ExecutiveOfficeWorkspace({
       projects: scopedProjects.filter(isActiveProjectRow).length,
       media: media.filter(isPendingMediaForProRow).length,
       ledger: transactions.filter(isPendingTransactionRow).length,
+      collections: bundle.pledgesSummary.pendingCount,
       pledges: bundle.pledgesSummary.pendingCount,
       cases: supportCases.filter(isOpenSupportCaseRow).length,
     }),
@@ -615,7 +618,10 @@ export function ExecutiveOfficeWorkspace({
           Status: "Published",
           "Production Stage": "Posted",
           "Publication Date": { start: new Date().toISOString().slice(0, 10), end: null },
-          "Published URL": `${window.location.origin}/${kindVal}/${slug}`,
+          "Published URL":
+            kindVal === "event"
+              ? `${window.location.origin}/events`
+              : `${window.location.origin}/${kindVal}/${slug}`,
         });
       }
       showToast("Published directly to NSUE public website!");
@@ -707,6 +713,20 @@ export function ExecutiveOfficeWorkspace({
               >
                 <span>Submit report</span>
               </button>
+            ) : null}
+
+            {roleKey === "general_secretary" ? (
+              <Link
+                href="/workspace/letters"
+                className={getButtonClasses({
+                  variant: "secondary",
+                  size: "md",
+                })}
+                style={{ borderRadius: "var(--ds-btn-radius)" }}
+              >
+                <ClipboardCheck size={15} />
+                <span>Official Letters</span>
+              </Link>
             ) : null}
 
             <button
@@ -1005,9 +1025,90 @@ export function ExecutiveOfficeWorkspace({
                   })}
                 </div>
               )}
+              {roleKey === "finance" ? (
+                <div className="pt-4 border-t border-[var(--ds-border-hairline)] space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3
+                      className="m-0 text-[18px] font-medium"
+                      style={{ fontFamily: "var(--ds-font-display)" }}
+                    >
+                      Meetings ({meetings.length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setCreateKind("meeting")}
+                      className={getButtonClasses({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                      style={{ borderRadius: "var(--ds-btn-radius)" }}
+                    >
+                      <Plus size={14} />
+                      <span>Schedule meeting</span>
+                    </button>
+                  </div>
+                  {meetings.length === 0 ? (
+                    <EmptyState
+                      title="No meetings scheduled yet"
+                      description="Union-wide and committee meetings appear here."
+                    />
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {meetings.slice(0, 6).map((m) => (
+                        <div
+                          key={m.id}
+                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[12px]">
+                            <span className="font-medium text-[var(--ds-text-active)]">
+                              {readField(m, "Meeting Type") || "Meeting"}
+                            </span>
+                            <span className="text-[var(--ds-text-muted)] tabular-nums">
+                              {readField(m, "Meeting Date") || "Date TBD"}
+                              {readField(m, "Start Time")
+                                ? ` · ${readField(m, "Start Time")}`
+                                : ""}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDetailItem({
+                                kind: "Meeting",
+                                dbTitle: "Meetings and Minutes",
+                                row: m,
+                              })
+                            }
+                            className="text-left bg-transparent border-0 p-0 cursor-pointer text-[14px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
+                          >
+                            {readField(m, "Meeting Title") || "Meeting"}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : null}
             </section>
           ) : tab === "reports" ? (
-            <section className="space-y-4">
+            roleKey === "finance" ? (
+              <FinancialReportBuilderPanel
+                workspaceId={workspaceId}
+                executiveName={executiveName}
+                transactions={transactions}
+                reportsSchema={bundle.schemasByTitle["Executive Activity Reports"]}
+                submittedReports={scopedReports}
+                onSubmitted={() => void refresh()}
+                onOpenReportDetail={(row) =>
+                  setDetailItem({
+                    kind: "Report",
+                    dbTitle: "Executive Activity Reports",
+                    row,
+                  })
+                }
+              />
+            ) : (
+              <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2
                   className="m-0 text-[22px] font-medium"
@@ -1109,6 +1210,7 @@ export function ExecutiveOfficeWorkspace({
                 </div>
               )}
             </section>
+            )
           ) : tab === "projects" ? (
             <section className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1922,243 +2024,59 @@ export function ExecutiveOfficeWorkspace({
                 </div>
               )}
             </section>
-          ) : tab === "budget" ? (
-            <section className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
-                  <div className="text-[13px] text-[var(--ds-text-muted)]">
-                    Total Income
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-medium text-[#0f6220] tabular-nums">
-                    EGP {financeTotals.income.toLocaleString()}
-                  </div>
-                </div>
-                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
-                  <div className="text-[13px] text-[var(--ds-text-muted)]">
-                    Total Spent
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-medium text-[#b01601] tabular-nums">
-                    EGP {financeTotals.spent.toLocaleString()}
-                  </div>
-                </div>
-                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
-                  <div className="text-[13px] text-[var(--ds-text-muted)]">
-                    Balance
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-medium text-[var(--ds-text-primary)] tabular-nums">
-                    EGP{" "}
-                    {(
-                      financeTotals.income - financeTotals.spent
-                    ).toLocaleString()}
-                  </div>
-                </div>
-                <div className="p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
-                  <div className="text-[13px] text-[var(--ds-text-muted)]">
-                    Donation Pledges
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-medium text-[var(--ds-text-primary)] tabular-nums">
-                    EGP {bundle.pledgesSummary.totalEgp.toLocaleString()}
-                  </div>
-                  <div className="mt-1 text-[12px] text-[var(--ds-text-muted)]">
-                    {bundle.pledgesSummary.count} pledge{bundle.pledgesSummary.count === 1 ? "" : "s"} ({bundle.pledgesSummary.pendingCount} pending)
-                  </div>
-                </div>
-              </div>
-              {bundle.financeSummary.length === 0 ? (
-                <EmptyState
-                  title="No financial records yet"
-                  description="Record your first income or expense in Transactions."
-                />
-              ) : (
-                <div className="rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden">
-                  <table className="w-full table-fixed border-collapse text-left text-[13px]">
-                    <thead>
-                      <tr className="border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/50 text-[12px] text-[var(--ds-text-muted)]">
-                        <th className="py-3 px-4 font-medium w-[40%]">
-                          Category
-                        </th>
-                        <th className="py-3 px-4 font-medium text-right w-[22%]">
-                          Income
-                        </th>
-                        <th className="py-3 px-4 font-medium text-right w-[22%]">
-                          Spent
-                        </th>
-                        <th className="py-3 px-4 font-medium text-right w-[16%]">
-                          Items
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--ds-border-hairline)] tabular-nums">
-                      {bundle.financeSummary.map((row) => (
-                        <tr key={row.category}>
-                          <td className="py-3 px-4 font-medium truncate">
-                            {row.category}
-                          </td>
-                          <td className="py-3 px-4 text-right text-[#0f6220]">
-                            {row.totalIncome.toLocaleString()}
-                          </td>
-                          <td className="py-3 px-4 text-right text-[#b01601]">
-                            {row.totalSpent.toLocaleString()}
-                          </td>
-                          <td className="py-3 px-4 text-right text-[var(--ds-text-muted)]">
-                            {row.transactionCount}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
           ) : tab === "ledger" ? (
-            <section className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2
-                  className="m-0 text-[22px] font-medium"
-                  style={{ fontFamily: "var(--ds-font-display)" }}
-                >
-                  Income &amp; Expenses ({transactions.length})
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setCreateKind("transaction")}
-                  className={getButtonClasses({
-                    variant: "primary",
-                    size: "md",
-                  })}
-                  style={{ borderRadius: "var(--ds-btn-radius)" }}
-                >
-                  <Plus size={15} />
-                  <span>Record transaction</span>
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="search"
-                  value={txSearch}
-                  onChange={(e) => setTxSearch(e.target.value)}
-                  placeholder="Search description or category..."
-                  className="h-[36px] w-[210px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                />
-                <select
-                  aria-label="Filter by income or expenditure"
-                  value={txKindFilter}
-                  onChange={(e) => setTxKindFilter(e.target.value)}
-                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                >
-                  <option value="ALL">Income &amp; Expenses</option>
-                  <option value="Income">Income only</option>
-                  <option value="Expenditure">Expenditure only</option>
-                </select>
-                <select
-                  aria-label="Filter by verification status"
-                  value={txVerifyFilter}
-                  onChange={(e) => setTxVerifyFilter(e.target.value)}
-                  className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                >
-                  <option value="ALL">All verification</option>
-                  <option value="Awaiting Verification">Awaiting Verification</option>
-                  <option value="Verified">Verified</option>
-                  <option value="Flagged">Flagged</option>
-                </select>
-              </div>
-              {transactions.length === 0 ? (
-                <EmptyState
-                  title="No transactions recorded"
-                  description="Click Record transaction to log income or union spending."
-                />
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {transactions
-                    .filter((tx) => {
-                      const k = readField(tx, "Income / Expenditure") || "Expenditure";
-                      const v = readField(tx, "Verification Status") || "Awaiting Verification";
-                      if (txKindFilter !== "ALL" && k !== txKindFilter) return false;
-                      if (txVerifyFilter !== "ALL" && v !== txVerifyFilter) return false;
-                      const q = txSearch.trim().toLowerCase();
-                      if (!q) return true;
-                      return (
-                        readField(tx, "Transaction Description").toLowerCase().includes(q) ||
-                        readField(tx, "Category").toLowerCase().includes(q)
-                      );
-                    })
-                    .map((tx) => {
-                      const kind = readField(tx, "Income / Expenditure") || "Item";
-                      const amt = readField(tx, "Amount") || "0";
-                      const cur = readField(tx, "Currency") || "EGP";
-                      const ver = readField(tx, "Verification Status") || "Awaiting Verification";
-                      const method = readField(tx, "Payment Method");
-                      const txT = readField(tx, "Transaction Type");
-                      return (
-                        <div
-                          key={tx.id}
-                          className="p-4 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] space-y-2.5"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-1">
-                              <div className="text-[12px] text-[var(--ds-text-muted)]">
-                                {readField(tx, "Category") || "General"}
-                                {txT ? ` · ${txT}` : ""}
-                                {method ? ` · ${method}` : ""}
-                                {readField(tx, "Date") ? ` · ${readField(tx, "Date")}` : ""}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDetailItem({
-                                    kind: "Transaction",
-                                    dbTitle: "Finance and Budget Records",
-                                    row: tx,
-                                  })
-                                }
-                                className="text-left bg-transparent border-0 p-0 cursor-pointer text-[15px] font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)]"
-                              >
-                                {readField(tx, "Transaction Description") ||
-                                  "Transaction"}
-                              </button>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <div className="text-[15px] font-medium tabular-nums">
-                                {cur} {Number(amt).toLocaleString()}
-                              </div>
-                              <span
-                                className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${pillColor(
-                                  kind
-                                )}`}
-                              >
-                                {kind}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-[var(--ds-text-muted)]">
-                              Receipt Verification
-                            </span>
-                            <select
-                              aria-label="Update transaction verification"
-                              value={ver}
-                              disabled={busyId === tx.id}
-                              onChange={(e) =>
-                                void handleFieldChange(
-                                  "Finance and Budget Records",
-                                  tx,
-                                  { "Verification Status": e.target.value },
-                                  `Transaction marked ${e.target.value}`
-                                )
-                              }
-                              className={`h-[26px] px-2.5 rounded-full text-[11px] font-medium border-0 cursor-pointer ${pillColor(
-                                ver
-                              )}`}
-                            >
-                              <option value="Awaiting Verification">Awaiting Verification</option>
-                              <option value="Verified">Verified</option>
-                              <option value="Flagged">Flagged</option>
-                            </select>
-                          </div>
-                        </div>
-                      );
-                    })}
+            <FinanceLedgerPanel
+              workspaceId={workspaceId}
+              financeSchema={bundle.schemasByTitle["Finance and Budget Records"]}
+              transactions={transactions}
+              financeSummary={bundle.financeSummary}
+              financeTotals={financeTotals}
+              pledgesSummary={bundle.pledgesSummary}
+              busyId={busyId}
+              onRecordNew={() => setCreateKind("transaction")}
+              onOpenReportBuilder={() => setTab("reports")}
+              onOpenDetail={(tx) =>
+                setDetailItem({
+                  kind: "Transaction",
+                  dbTitle: "Finance and Budget Records",
+                  row: tx,
+                })
+              }
+              onFieldChange={handleFieldChange}
+              onRefresh={() => void refresh()}
+            />
+          ) : tab === "collections" ? (
+            <section className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex p-1 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
+                  {(
+                    [
+                      { id: "pledges", label: "Donation Pledges" },
+                      { id: "debts", label: "Inherited Debts" },
+                      { id: "id_cards", label: "ID Card Proofs" },
+                    ] as const
+                  ).map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setFinanceCollectionsTab(sub.id)}
+                      className={`h-[30px] px-3.5 rounded-full text-[12px] font-medium border-0 cursor-pointer transition-colors ${
+                        financeCollectionsTab === sub.id
+                          ? "bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] shadow-xs"
+                          : "bg-transparent text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
                 </div>
+              </div>
+              {financeCollectionsTab === "pledges" ? (
+                <DonationPledgesPanel workspaceId={workspaceId} />
+              ) : financeCollectionsTab === "debts" ? (
+                <InheritedDebtPanel workspaceId={workspaceId} />
+              ) : (
+                <IdCardManagementPanel workspaceId={workspaceId} />
               )}
             </section>
           ) : tab === "pledges" ? (
@@ -3018,25 +2936,6 @@ export function ExecutiveOfficeWorkspace({
                               {readField(m, "Location / Meeting Link")}
                             </div>
                           ) : null}
-                          {roleKey === "education" ||
-                  roleKey === "international" ||
-                  roleKey === "social" ||
-                  roleKey === "sports" ||
-                  roleKey === "finance" ? (
-                    <select
-                      aria-label="Filter tasks by committee"
-                      value={taskCommitteeFilter}
-                      onChange={(e) => setTaskCommitteeFilter(e.target.value)}
-                      className="h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                    >
-                      <option value="ALL">All committees</option>
-                      {NSUE_COMMITTEES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  ) : null}
                   {roleKey === "general_secretary" ? (
                             <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
                               <select
@@ -3200,6 +3099,44 @@ export function ExecutiveOfficeWorkspace({
               {(bundle.schemasByTitle[detailItem.dbTitle]?.properties ?? [])
                 .filter((p) => !p.name.toLowerCase().includes("flag"))
                 .map((prop) => {
+                  if (prop.type === "file") {
+                    const files = getTransactionReceipts(detailItem.row);
+                    if (files.length === 0) return null;
+                    return (
+                      <div
+                        key={prop.id}
+                        className="py-2 border-b border-[var(--ds-border-hairline)] last:border-b-0"
+                      >
+                        <div className="text-[11px] font-medium text-[var(--ds-text-muted)]">
+                          {prop.name}
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {files.map((f, idx) => (
+                            <button
+                              key={`${f.storagePath}-${idx}`}
+                              type="button"
+                              onClick={() => {
+                                void getReceiptSignedUrl(f.storagePath)
+                                  .then((url) =>
+                                    window.open(url, "_blank", "noopener,noreferrer")
+                                  )
+                                  .catch((err) =>
+                                    showToast(
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Could not open receipt"
+                                    )
+                                  );
+                              }}
+                              className="inline-flex items-center gap-1.5 h-[28px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px] font-medium text-[var(--ds-text-active)] cursor-pointer"
+                            >
+                              {f.filename}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }
                   const val =
                     prop.type === "relation"
                       ? relName(detailItem.row.id, prop.name)
