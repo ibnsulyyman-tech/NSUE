@@ -1,0 +1,11 @@
+[[redirects]]
+  from = "http://nsue.netlify.app/*"
+  to = "https://nsue.org/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nsue.netlify.app/*"
+  to = "https://nsue.org/:splat"
+  status = 301
+  force = true
